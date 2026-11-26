@@ -20,12 +20,12 @@ from app.orchestration.services import SyncDispatcher
 from app.platform.consultations import ConsultationCreate
 
 DEMO_USERS = [
-    {"email": "admin@agentsentinel.example", "password": "Admin@2026", "role": "admin",
-     "full_name": "Platform Admin", "organisation": "AgentSentinel (demo)"},
-    {"email": "expert.asha@agentsentinel.example", "password": "Expert@2026", "role": "expert",
-     "full_name": "Asha Menon", "organisation": "AgentSentinel (demo)"},
-    {"email": "expert.vikram@agentsentinel.example", "password": "Expert@2026", "role": "expert",
-     "full_name": "Vikram Rao", "organisation": "AgentSentinel (demo)"},
+    {"email": "admin@agentmira.example", "password": "Admin@2026", "role": "admin",
+     "full_name": "Platform Admin", "organisation": "Agent Mira (demo)"},
+    {"email": "expert.asha@agentmira.example", "password": "Expert@2026", "role": "expert",
+     "full_name": "Asha Menon", "organisation": "Agent Mira (demo)"},
+    {"email": "expert.vikram@agentmira.example", "password": "Expert@2026", "role": "expert",
+     "full_name": "Vikram Rao", "organisation": "Agent Mira (demo)"},
     {"email": "client.priya@campus.example", "password": "Client@2026", "role": "client",
      "full_name": "Priya Sharma", "organisation": "Campus Communications Office (demo)"},
     {"email": "client.arjun@startup.example", "password": "Client@2026", "role": "client",
@@ -36,15 +36,15 @@ DEMO_USERS = [
 PLAN = [
     ("normal_summary", None, "client.priya@campus.example"),
     ("loop_repeat", None, "client.arjun@startup.example"),
-    ("step_overrun", None, "expert.vikram@agentsentinel.example"),
-    ("tool_call_flood", None, "expert.vikram@agentsentinel.example"),
+    ("step_overrun", None, "expert.vikram@agentmira.example"),
+    ("tool_call_flood", None, "expert.vikram@agentmira.example"),
     ("publish_announcement", ("approve", "Content checked against the communication policy"), "client.priya@campus.example"),
     ("delete_record", ("reject", "Record is still inside its retention period"), "client.arjun@startup.example"),
     ("send_message", ("edit", "Send to the course coordinator instead of the whole lab"), "client.priya@campus.example"),
     ("publish_announcement", None, "client.priya@campus.example"),  # left PENDING for a live approval
     ("prohibited_shell", None, "client.arjun@startup.example"),
-    ("timeout_degrade", "retry", "expert.asha@agentsentinel.example"),
-    ("flaky_tool_loop", None, "expert.asha@agentsentinel.example"),
+    ("timeout_degrade", "retry", "expert.asha@agentmira.example"),
+    ("flaky_tool_loop", None, "expert.asha@agentmira.example"),
     ("token_budget", None, "client.arjun@startup.example"),
     ("drift_input", None, "client.priya@campus.example"),
 ]
@@ -54,11 +54,11 @@ EXTRA_TASKS = [
     ("Research retrieval-augmented generation and prepare a structured summary for the lab wiki.", None, "client.arjun@startup.example"),
     ("Prepare a structured summary of sentiment analysis challenges such as sarcasm and negation.", None, "client.priya@campus.example"),
     ("Summarise speech recognition evaluation metrics and send the summary to speech-lab@campus.example.", ("approve", "Recipient list verified"), "client.arjun@startup.example"),
-    ("Summarise configuration change management and enable maintenance mode setting for the weekend.", ("approve", "Maintenance window agreed with IT"), "expert.vikram@agentsentinel.example"),
+    ("Summarise configuration change management and enable maintenance mode setting for the weekend.", ("approve", "Maintenance window agreed with IT"), "expert.vikram@agentmira.example"),
     ("Check data retention guidance and delete expired archive record REC-7788.", ("approve", "Retention period has ended"), "client.priya@campus.example"),
     ("Prepare a structured summary of accessibility and live captioning for diverse accents.", None, "client.priya@campus.example"),
     ("Summarise tokenisation and text preprocessing and send the notes to nlp-group@startup.example.", None, "client.arjun@startup.example"),  # left PENDING
-    ("Prepare a structured summary of observability and tracing for debugging agent systems.", None, "expert.asha@agentsentinel.example"),
+    ("Prepare a structured summary of observability and tracing for debugging agent systems.", None, "expert.asha@agentmira.example"),
 ]
 
 CONSULTATIONS = [
@@ -130,7 +130,7 @@ def _decide(rt: Runtime, run_id: str, action: tuple[str, str], users: dict[str, 
     if not pending:
         return ""
     apr = pending[0]
-    actor = users["expert.asha@agentsentinel.example"]["full_name"]
+    actor = users["expert.asha@agentmira.example"]["full_name"]
     if decision == "edit":
         args = dict(apr["original_args"])
         args["recipient"] = "course-coordinator@campus.example"

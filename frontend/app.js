@@ -84,7 +84,7 @@ async function router() {
   if (PAGES[key][2] && !hasRole(...PAGES[key][2])) key = "overview";
   const [title, render] = PAGES[key];
   $("#page-title").textContent = title;
-  document.title = `${title} · AgentSentinel`;
+  document.title = `${title} · Agent Mira`;
   $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === key));
   $("#sidebar").classList.remove("open");
   app.innerHTML = loading();

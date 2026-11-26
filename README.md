@@ -11,7 +11,7 @@ A runnable, local, event-driven multi-agent system (Planner → Researcher → E
 | Opaque, undebuggable execution | **Typed events** on an event bus, **append-only hash-chained event store**, trace explorer, audit verifier | O4 |
 | Unproven claims | **Evaluation harness**: dev + held-out fixtures, independent oracle, KPI-1…6, NT-1…5, AC-1…4 | O5 |
 
-It is delivered as a web platform, **AgentSentinel** (a placeholder brand name; rename it in `frontend/*.html`):
+It is delivered as a web platform, **Agent Mira**:
 
 | Page | URL | Who |
 |---|---|---|

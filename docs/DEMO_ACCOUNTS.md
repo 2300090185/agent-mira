@@ -4,9 +4,9 @@ Created by `scripts\seed_demo.ps1` (or **Load demo scenarios** on the Overview p
 
 | Role | Email | Password | Can do |
 |---|---|---|---|
-| admin | admin@agentsentinel.example | Admin@2026 | Everything, including Settings and Users (change roles) |
-| expert | expert.asha@agentsentinel.example | Expert@2026 | Expert Desk (handle "talk to an expert" requests), demo seeding, evaluation runs, approvals |
-| expert | expert.vikram@agentsentinel.example | Expert@2026 | Same as above |
+| admin | admin@agentmira.example | Admin@2026 | Everything, including Settings and Users (change roles) |
+| expert | expert.asha@agentmira.example | Expert@2026 | Expert Desk (handle "talk to an expert" requests), demo seeding, evaluation runs, approvals |
+| expert | expert.vikram@agentmira.example | Expert@2026 | Same as above |
 | client | client.priya@campus.example | Client@2026 | Run tasks, approve actions, view traces, send and follow own expert requests |
 | client | client.arjun@startup.example | Client@2026 | Same as above |
 
