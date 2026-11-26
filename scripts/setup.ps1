@@ -13,11 +13,12 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Could not create .venv (this happens if the folder path is very long). Falling back to the global Python."
         Write-Warning "Tip: move the project to a short path such as C:\AIML-66 and run setup again."
-        & $basePython -m pip install -r backend\requirements.txt
+        & $basePython -m pip install -r backend\requirements.txt -c backend\requirements-lock.txt
         exit $LASTEXITCODE
     }
 }
 & .venv\Scripts\python.exe -m pip install --upgrade pip
-& .venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+# requirements.txt = direct dependencies; requirements-lock.txt = exact tested versions of everything.
+& .venv\Scripts\python.exe -m pip install -r backend\requirements.txt -c backend\requirements-lock.txt
 if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env"; Write-Host "Created .env from .env.example" }
 Write-Host "Setup complete. Next: scripts\start_backend.ps1" -ForegroundColor Green

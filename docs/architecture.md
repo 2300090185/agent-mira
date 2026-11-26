@@ -116,4 +116,4 @@ Events are validated by a frozen Pydantic model with `extra="forbid"`. The `even
 * Consequential tools must go through the gateway. If approval creation fails, the action is blocked (fail closed). Pending approvals never execute. Expired approvals block. Replays cannot execute twice.
 * Secrets are redacted (keys like `password`/`token`/`api_key`, and patterns like `sk-…`, `Bearer …`) before anything is stored or logged.
 * CORS is restricted to localhost origins. The API binds to 127.0.0.1.
-* There is **no authentication** (single local operator). See `limitations.md`.
+* Accounts and roles: PBKDF2-hashed passwords, HttpOnly session cookies (8 h), sign-in throttling, roles client / expert / admin, optional Sign in with Google (OAuth + PKCE). Approval decisions are recorded under the signed-in user. Not yet: email verification, password reset, MFA, approver ≠ requester. See `limitations.md`.

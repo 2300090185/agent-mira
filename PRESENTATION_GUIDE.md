@@ -66,7 +66,7 @@ Flow for an approval:
 
 ## 7. Test strategy
 
-* **72 automated tests:** event schema, hash chain, append-only triggers, redaction; every termination limit (with a simulated clock); approval lifecycle (pending, reject, approve-once, edit, invalid edit, timeout, service down, replay, audit); gateway policy; KPI maths; integration flows; API system tests on a real SQLite file, including the frontend being served.
+* **100 automated tests:** accounts, roles, sign-in throttling, Google sign-in (offline, fake Google endpoint), expert requests; event schema, hash chain, append-only triggers, redaction; every termination limit (with a simulated clock); approval lifecycle (pending, reject, approve-once, edit, invalid edit, timeout, service down, replay, audit); gateway policy; KPI maths; integration flows; API system tests on a real SQLite file, including the frontend being served.
 * **Negative tests NT-1…NT-5** run inside the evaluation harness, with extra experiments: 4 tamper cases, approval service down, and replayed decisions.
 
 ## 8. KPI results (measured)

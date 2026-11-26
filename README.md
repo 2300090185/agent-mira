@@ -50,7 +50,7 @@ cd C:\AIML-66
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-This creates `.venv`, installs the pinned versions from `backend\requirements.txt` and copies `.env.example` to `.env`.
+This creates `.venv`, installs the direct dependencies from `backend\requirements.txt` constrained to the exact tested versions in `backend\requirements-lock.txt` and copies `.env.example` to `.env`.
 
 Manual alternative:
 
@@ -148,7 +148,7 @@ backend/app/
   api/             REST routes and request schemas
   demo/            demo seeding
   main.py          FastAPI app factory (serves frontend/)
-backend/tests/     72 automated tests
+backend/tests/     100 automated tests
 frontend/          Dashboard (index.html, styles.css, app.js)
 configs/           default_config.json (validated limits and policies)
 data/fixtures/     knowledge_base.json, eval_dev.json, eval_heldout.json
@@ -157,6 +157,10 @@ docs/              architecture, requirements, API, evaluation method, risks, li
 scripts/           setup, start_backend, start_frontend, run_tests, seed_demo, run_evaluation (PowerShell)
 PROJECT_STATUS.md  PRESENTATION_GUIDE.md  DEMO_SCRIPT.md
 ```
+
+## Requirements compliance
+
+A requirement-by-requirement audit against the master prompt, with evidence, is in [docs/REQUIREMENTS_COMPLIANCE.md](docs/REQUIREMENTS_COMPLIANCE.md).
 
 ## Measured results (latest harness run)
 

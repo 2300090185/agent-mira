@@ -26,6 +26,10 @@
 | FR-15 | Dashboard pages: Overview, New Task, Workflow, Approvals, Traces, Evaluation, Settings, About | `frontend/` | `test_scenarios_tools_and_frontend_served` + manual browser check |
 | FR-16 | Evaluation harness: baseline vs candidate, KPIs, NTs, ACs, raw JSON/CSV | `evaluation/harness.py` | `test_demo_seed_and_evaluation_endpoints` + `evaluation/results/` |
 | FR-17 | Seeded, labelled demo scenarios | `app/demo/seed.py` | `test_demo_seed_and_evaluation_endpoints` |
+| FR-18 | Public website, sign-up / sign-in, sessions, roles | `platform/auth.py`, `api/platform_routes.py`, `frontend/index.html`, `signin.html`, `signup.html` | `test_platform.py` |
+| FR-19 | Sign in with Google (OAuth 2.0 / OIDC + PKCE) | `platform/google_oauth.py` | `test_google_signin.py` (offline, fake Google endpoint) |
+| FR-20 | Talk to an expert requests + Expert Desk | `platform/consultations.py`, Expert Desk page | `test_talk_to_an_expert_public_request_and_expert_workflow`, `test_clients_see_only_their_own_requests_and_cannot_update` |
+| FR-21 | Interactive UI: try-it simulator, flow diagram with replay, swimlane, command palette, confirmations | `frontend/site.js`, `frontend/app.js` | Manual browser verification (no automated browser tests) |
 
 ## 3. Non-functional requirements
 

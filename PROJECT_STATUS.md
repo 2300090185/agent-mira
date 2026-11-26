@@ -48,14 +48,14 @@ _Last updated: 2026-11-26 (end of implementation session)_
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1      # http://127.0.0.1:8000  and /docs
-powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1          # 88 passed
+powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1          # 100 passed
 powershell -ExecutionPolicy Bypass -File scripts\seed_demo.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1 -Repetitions 5
 ```
 
 ## 4. Verification performed
 
-* `python -m pytest`: **72 passed** (unit, integration, API system).
+* `python -m pytest`: **100 passed** (unit, integration, API system, platform, Google sign-in) - latest run in Documents\AIML-66-Agent-Mira with a fresh `.venv`.
 * The evaluation harness ran 42 fixtures × 5 repetitions × 2 modes (420 runs, about 11 s), plus tamper, fail-closed and replay experiments.
 * Browser check of the running app: Overview (empty and seeded states), New Task → live Agent Workflow → pause for approval → Approval Center edit-and-approve → completion, Execution Traces, Evaluation, Settings, About, a terminated loop run, mobile width. No console errors.
 
