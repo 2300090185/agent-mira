@@ -1,0 +1,20 @@
+{
+  "limits": {
+    "max_total_steps": 40,
+    "max_turns_per_agent": 20,
+    "max_tool_calls": 25,
+    "max_wall_clock_seconds": 60.0,
+    "max_repeated_signatures": 3,
+    "max_consecutive_errors": 3,
+    "max_tool_retries": 1,
+    "tool_timeout_seconds": 2.0,
+    "max_estimated_tokens": 20000
+  },
+  "approval_timeout_seconds": 3600.0,
+  "allow_reversible_auto": true,
+  "tool_risk_overrides": {},
+  "drift_threshold": 0.45,
+  "retrieval_confidence_floor": 0.2,
+  "demo_step_delay_ms": 250,
+  "operator_name": "demo-operator"
+}

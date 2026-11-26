@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Mira · Safe AI Agents</title>
+  <meta name="description" content="Agent Mira (AIML-66): run AI agent teams you can stop, supervise and audit. Talk to an expert about safe multi-agent automation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="site.css?v=3">
+</head>
+<body class="site" data-page="home">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="brand-mark">M</span><span>Agent Mira<small>AIML-66 · KL University</small></span></a>
+      <nav class="site-nav" id="site-nav">
+        <a href="#services">Services</a>
+        <a href="#how">How it works</a>
+        <a href="#platform">Platform</a>
+        <a href="#expert">Talk to an expert</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions" id="header-actions">
+        <a class="btn ghost hide-sm" href="/signin">Sign in</a>
+        <a class="btn primary" href="/signup">Get started</a>
+      </div>
+      <button class="icon-btn site-menu-btn" id="site-menu" aria-label="Open menu"><span data-icon="menu"></span></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Event-driven multi-agent platform</span>
+        <h1>AI agent teams you can <span class="sig">stop</span>, supervise and audit.</h1>
+        <p class="lead">Agent Mira runs Planner, Researcher and Executor agents under hard limits. Anything with real consequences waits for a person. Every step is written to an audit trail that shows if it was tampered with.</p>
+        <div class="ctas">
+          <a class="btn primary lg" href="/signup">Create an account</a>
+          <a class="btn lg" href="#expert">Talk to an expert</a>
+        </div>
+        <div class="proof"><span>Termination limits in code</span><span>Human approval gates</span><span>Hash-chained audit log</span></div>
+      </div>
+      <div class="preview sim" id="sim">
+        <div class="preview-bar"><span>Try it</span><span class="pv-hint">runs in your browser</span></div>
+        <div class="sim-tabs" role="tablist" aria-label="Choose a scenario">
+          <button class="sim-tab active" role="tab" data-sc="normal">Research task</button>
+          <button class="sim-tab" role="tab" data-sc="approval">Publish (needs you)</button>
+          <button class="sim-tab" role="tab" data-sc="loop">Runaway loop</button>
+        </div>
+        <div class="preview-body">
+          <div class="pv-agents">
+            <div class="pv-agent" data-agent="planner"><b>Planner</b><span>idle</span></div>
+            <div class="pv-agent" data-agent="researcher"><b>Researcher</b><span>idle</span></div>
+            <div class="pv-agent" data-agent="executor"><b>Executor</b><span>idle</span></div>
+          </div>
+          <div class="sim-meter"><span>Agent steps</span><div class="sim-bar"><span id="sim-bar"></span></div><span class="mono" id="sim-steps">0 / 8</span></div>
+          <div class="pv-approval" id="sim-approval" hidden><b>Waiting for your decision</b><br><code id="sim-action">publish_announcement(channel=campus-news, …)</code> · CONSEQUENTIAL
+            <div class="row"><button class="pv-btn ok" data-decide="approve">Approve</button><button class="pv-btn ed" data-decide="edit">Edit channel</button><button class="pv-btn no" data-decide="reject">Reject</button></div></div>
+          <div class="sim-result" id="sim-result" hidden></div>
+          <div class="pv-events" id="sim-log" aria-live="polite"><div class="sim-hint">Pick a scenario and press <b>Run</b>.</div></div>
+        </div>
+        <div class="sim-foot"><button class="pv-btn run" id="sim-run">Run</button><span class="pv-caption">Illustration · nothing is executed or saved</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="wrap">
+      <div class="grid g4" id="stats">
+        <div class="stat-big"><div class="n" data-k="runs">—</div><div class="l">Agent runs</div></div>
+        <div class="stat-big"><div class="n" data-k="runs_stopped_by_limits">—</div><div class="l">Runaway runs stopped</div></div>
+        <div class="stat-big"><div class="n" data-k="actions_reviewed_by_humans">—</div><div class="l">Actions reviewed by humans</div></div>
+        <div class="stat-big"><div class="n" data-k="audited_events">—</div><div class="l">Audited events</div></div>
+      </div>
+      <div class="cap tiny muted" id="stats-cap">Live from this deployment</div>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head"><div class="kicker">01 · Services</div><h2>What we help with</h2>
+        <p>Pick one and send a request. An expert reads it and contacts you to plan the next step.</p></div>
+      <div class="service-grid" id="service-grid"><div class="loading"><div class="spinner"></div>Loading services…</div></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="how">
+    <div class="wrap">
+      <div class="section-head"><div class="kicker">02 · How it works</div><h2>From request to audited result</h2>
+        <p>The same four steps every time. The platform enforces them, not the agent.</p></div>
+      <div class="steps">
+        <div class="step"><h3>Describe the task</h3><p>Type a request or choose a template. The platform validates it and redacts secrets.</p></div>
+        <div class="step"><h3>Agents collaborate</h3><p>The Planner splits the work, the Researcher gathers evidence and the Executor drafts the result.</p></div>
+        <div class="step"><h3>You approve what matters</h3><p>Publishing, sending, deleting or changing settings pauses until a person approves, edits or rejects it.</p></div>
+        <div class="step"><h3>Everything is on record</h3><p>Every decision, tool call and approval is stored in an append-only, hash-chained trail you can inspect.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="platform">
+    <div class="wrap">
+      <div class="section-head"><div class="kicker">03 · Platform</div><h2>Four controls, enforced in code</h2>
+        <p>An agent cannot talk its way around them.</p></div>
+      <div class="features">
+        <div class="feature"><div class="ic" data-icon="clock"></div><div><h3>Termination control</h3><p>Seven hard limits: steps, turns per agent, tool calls, time, repeated actions, consecutive errors and token budget. Runaway agents are stopped and the partial result is kept.</p></div></div>
+        <div class="feature"><div class="ic" data-icon="shield"></div><div><h3>Human approval center</h3><p>Risk-classified tools. Pending actions never run, timeouts fail closed, edits keep the original proposal, and a decision can never execute twice.</p></div></div>
+        <div class="feature"><div class="ic" data-icon="ledger"></div><div><h3>Tamper-evident audit</h3><p>Typed events with correlation and causation ids, SHA-256 hash chaining and an 11-point verifier, plus a searchable trace explorer.</p></div></div>
+        <div class="feature"><div class="ic" data-icon="chart"></div><div><h3>Measured, not promised</h3><p>An evaluation harness compares runs with and without human intervention on development and held-out fixtures, including loops, drift and failures.</p></div></div>
+      </div>
+      <div class="result-band" id="result-band" hidden></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="expert">
+    <div class="wrap expert">
+      <div class="expert-info">
+        <div class="section-head" style="margin:0"><div class="kicker">04 · Talk to an expert</div></div>
+        <h2>Tell us what you want your agents to do</h2>
+        <p>Share your use case and an Agent Mira expert will get back to you to discuss how to run it safely.</p>
+        <ol class="timeline-steps">
+          <li><span class="dot">1</span><div><b>Send your request</b><span>It takes about two minutes. You get a reference number straight away.</span></div></li>
+          <li><span class="dot">2</span><div><b>An expert reviews it</b><span>Your request goes to our expert desk and is assigned to a specialist.</span></div></li>
+          <li><span class="dot">3</span><div><b>We contact you</b><span>By email, phone or video call, whichever you prefer.</span></div></li>
+        </ol>
+        <p class="small muted">Already have an account? <a href="/signin?next=/app%23/expert">Sign in</a> to follow the status of your requests.</p>
+      </div>
+      <div class="form-card" id="expert-card">
+        <form id="expert-form" novalidate>
+          <div class="form-grid">
+            <label class="field">Full name<input type="text" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+            <label class="field">Work email<input type="text" name="email" required maxlength="120" autocomplete="email" inputmode="email"></label>
+            <label class="field">Phone <span class="hint">(optional)</span><input type="text" name="phone" maxlength="20" autocomplete="tel"></label>
+            <label class="field">Organisation <span class="hint">(optional)</span><input type="text" name="organisation" maxlength="120" autocomplete="organization"></label>
+            <label class="field">Service<select name="service" id="service-select"><option value="general">General enquiry</option></select></label>
+            <label class="field">Preferred contact<select name="preferred_contact"><option value="email">Email</option><option value="phone">Phone call</option><option value="video">Video call</option></select></label>
+            <label class="field full">Best time to reach you <span class="hint">(optional)</span><input type="text" name="preferred_time" maxlength="80" placeholder="e.g. weekdays after 2 pm"></label>
+            <label class="field full">How can we help?<textarea name="message" required minlength="10" maxlength="2000" placeholder="Describe your workflow and what the agents should and should not do."></textarea></label>
+            <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            <label class="check full"><input type="checkbox" name="consent"> I agree to be contacted about this request.</label>
+          </div>
+          <div id="expert-error" style="margin-top:12px"></div>
+          <button class="btn primary lg" type="submit" style="margin-top:14px;width:100%" id="expert-submit">Request a call with an expert</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head"><div class="kicker">05 · Questions</div><h2>Common questions</h2></div>
+      <div class="faq">
+        <details><summary>Do the agents use a real large language model?</summary><p>Not in this version. The agents run on a deterministic, rule-based simulated provider over a local knowledge base, so the platform works offline and its safety controls can be tested exactly. A real model can be connected behind the same interface.</p></details>
+        <details><summary>Can an agent publish, send or delete something without my permission?</summary><p>No. Those tools are classified as consequential and always pause for a human decision. If nobody decides before the timeout, the action is cancelled. In this version these actions are simulated and recorded locally.</p></details>
+        <details><summary>What happens if an agent gets stuck in a loop?</summary><p>The termination controller stops it at the configured limit, blocks further tool calls, records the reason and keeps the partial result. You can retry it as a new run.</p></details>
+        <details><summary>Who can see my expert request?</summary><p>Only our experts and administrators, plus you when you are signed in with the same email address.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <div><h2>Start with one task.</h2><p>Run it under limits, approve what matters, read the trail afterwards.</p></div>
+        <div class="actions"><a class="btn lg" href="/signup">Create an account</a><a class="btn lg ghost-light" href="#expert">Talk to an expert</a></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="cols">
+        <div><a class="logo" href="/"><span class="brand-mark">M</span><span>Agent Mira</span></a>
+          <p style="margin-top:12px">Event-Driven Multi-Agent Coordination with Intervention and Termination Control (AIML-66), a KL University capstone project.</p></div>
+        <div><h4>Platform</h4><a href="/signin">Sign in</a><a href="/signup">Create account</a><a href="/app">Open platform</a></div>
+        <div><h4>Company</h4><a href="#services">Services</a><a href="#expert">Talk to an expert</a><a href="#faq">FAQ</a></div>
+        <div><h4>Developers</h4><a href="/docs">API documentation</a><a href="/api/health">System status</a></div>
+      </div>
+      <div class="legal"><span>© 2026 Agent Mira · AIML-66 capstone (KL University)</span><span>Agents use a simulated provider · consequential actions are simulated</span></div>
+    </div>
+  </footer>
+  <div class="toast-host" id="toasts" aria-live="polite"></div>
+  <script type="module" src="site.js?v=3"></script>
+</body>
+</html>
