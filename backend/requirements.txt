@@ -1,0 +1,7 @@
+# Tested versions (Windows 11, Python 3.13). Pinned for reproducibility (AC-4).
+fastapi==0.141.1
+pydantic==2.13.4
+uvicorn==0.54.0
+# test / dev
+pytest==9.1.1
+httpx==0.28.1

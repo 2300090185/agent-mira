@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIML-66 Agent Control Center</title>
+  <meta name="description" content="Event-Driven Multi-Agent Coordination with Intervention and Termination Control - KL University capstone AIML-66">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 22l7-12 7 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <div class="brand-title">AIML-66</div>
+          <div class="brand-sub">Agent Control Center</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#/overview" data-page="overview"><span class="ico">◧</span>Overview</a>
+        <a href="#/new" data-page="new"><span class="ico">＋</span>New Task</a>
+        <a href="#/workflow" data-page="workflow"><span class="ico">⇄</span>Agent Workflow</a>
+        <a href="#/approvals" data-page="approvals"><span class="ico">✓</span>Approval Center <span class="nav-badge" id="nav-pending" hidden>0</span></a>
+        <a href="#/traces" data-page="traces"><span class="ico">≡</span>Execution Traces</a>
+        <a href="#/evaluation" data-page="evaluation"><span class="ico">◔</span>Evaluation</a>
+        <a href="#/settings" data-page="settings"><span class="ico">⚙</span>Settings</a>
+        <a href="#/about" data-page="about"><span class="ico">ⓘ</span>About Project</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="pill pill-sim" title="Agents use a deterministic rule-based provider, not a language model">Simulated provider</div>
+        <div class="muted small">KL University · Capstone I + II</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
+        <div class="topbar-title" id="page-title">Overview</div>
+        <div class="topbar-right">
+          <span class="health" id="health"><span class="dot"></span><span id="health-text">connecting…</span></span>
+          <button class="icon-btn" id="notif-btn" aria-label="Notifications">🔔<span class="badge" id="notif-count" hidden>0</span></button>
+          <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">◐</button>
+        </div>
+      </header>
+      <div class="notif-panel" id="notif-panel" hidden></div>
+      <main class="content" id="app" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="toast-host" id="toasts" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
