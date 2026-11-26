@@ -161,8 +161,10 @@ def demo_accounts(request: Request) -> list[dict[str, Any]]:
     from app.demo.seed import DEMO_USERS
 
     db = _rt(request).db
+    locked = bool(os.environ.get("AIML66_ADMIN_PASSWORD", "").strip())
     return [{"email": u["email"], "password": u["password"], "role": u["role"], "full_name": u["full_name"]}
-            for u in DEMO_USERS if db.query_one("SELECT 1 FROM users WHERE email=?", (u["email"],))]
+            for u in DEMO_USERS if not (locked and u["role"] == "admin")
+            if db.query_one("SELECT 1 FROM users WHERE email=?", (u["email"],))]
 
 
 # ------------------------------------------------------------------ talk to an expert

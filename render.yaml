@@ -1,0 +1,19 @@
+# Render Blueprint for Agent Mira. In Render: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: agent-mira
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: deploy-render
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: AIML66_COOKIE_SECURE      # session cookie only over HTTPS
+        value: "1"
+      - key: AIML66_SEED_ON_START      # the free tier's disk is wiped on each deploy; re-seed demo data
+        value: "1"
+      - key: AIML66_LOG_LEVEL
+        value: INFO
+      - key: AIML66_ADMIN_PASSWORD     # replaces the published admin password; Render asks you for it
+        sync: false

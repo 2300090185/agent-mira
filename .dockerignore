@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+.claude
+.env
+**/__pycache__
+**/*.pyc
+.pytest_cache
+data/*.db
+data/*.db-wal
+data/*.db-shm
+paper
+evaluation/analysis
+docs
+tests
+backend/tests
+scripts

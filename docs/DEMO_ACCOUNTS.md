@@ -22,6 +22,11 @@ People who register on `/signup` always get the **client** role. Only an admin c
 
 All of it is demonstration data, labelled `[DEMO]`. It is not experimental evidence: research KPIs come only from `evaluation/results/latest.json`.
 
+## On the public Render deployment
+
+The client and expert logins above work on the public site. The admin password above does **not**: the deployment
+sets `AIML66_ADMIN_PASSWORD`, a secret known only to the team (see `docs/DEPLOYMENT.md`).
+
 ## Before letting real people in
 
 1. Set `AIML66_DEMO_MODE=0` in `.env`.

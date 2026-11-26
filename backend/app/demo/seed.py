@@ -6,11 +6,12 @@ tasks. All of it is demonstration data, not experimental measurements; research
 KPIs come only from the evaluation harness (evaluation/results).
 
 Demo account passwords are listed here and in docs/DEMO_ACCOUNTS.md. They are for
-local demos only - disable them (AIML66_DEMO_MODE=0, delete the users) before
-exposing the platform publicly.
+local demos only. A public deployment must set AIML66_ADMIN_PASSWORD, which
+replaces the published admin password (see docs/DEPLOYMENT.md).
 """
 from __future__ import annotations
 
+import os
 from datetime import timedelta
 from typing import Any
 
@@ -97,10 +98,16 @@ CONSULTATIONS = [
 ]
 
 
+def demo_password(user: dict[str, Any]) -> str:
+    """A public deployment locks the admin account: AIML66_ADMIN_PASSWORD replaces its published password."""
+    override = os.environ.get("AIML66_ADMIN_PASSWORD", "").strip()
+    return override if user["role"] == "admin" and override else user["password"]
+
+
 def _seed_users(rt: Runtime) -> dict[str, dict[str, Any]]:
     users = {}
     for u in DEMO_USERS:
-        users[u["email"]] = rt.auth.ensure_user(email=u["email"], password=u["password"], full_name=u["full_name"],
+        users[u["email"]] = rt.auth.ensure_user(email=u["email"], password=demo_password(u), full_name=u["full_name"],
                                                 organisation=u["organisation"], role=u["role"], is_demo=True)
     return users
 

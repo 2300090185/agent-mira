@@ -44,6 +44,12 @@ def create_app(
 ) -> FastAPI:
     db_path = db_path or os.environ.get("AIML66_DB_PATH") or DEFAULT_DB_PATH
     runtime = build_runtime(db_path, clock=clock, dispatcher=dispatcher or ThreadDispatcher(), pacing=pacing)
+    if os.environ.get("AIML66_SEED_ON_START") == "1" and not runtime.db.scalar("SELECT COUNT(*) FROM users WHERE is_demo=1"):
+        # Hosts with an ephemeral disk (e.g. Render free tier) start from an empty database on each deploy.
+        from app.demo.seed import seed_demo
+
+        log.info("empty database - seeding demo records (AIML66_SEED_ON_START=1)")
+        seed_demo(str(runtime.db.path))
     stop = threading.Event()
 
     def sweep() -> None:

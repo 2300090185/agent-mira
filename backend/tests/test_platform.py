@@ -130,3 +130,30 @@ def test_demo_accounts_seeded_and_listed_locally(client):
     accounts = client.get("/api/auth/demo-accounts").json()
     assert {a["role"] for a in accounts} == {"admin", "expert", "client"}
     assert len(client.get("/api/consultations").json()) >= 6
+
+
+def test_public_deploy_seeds_on_start_and_locks_admin(tmp_path, monkeypatch):
+    """Render-style start: empty database is seeded once; the admin uses the secret, not the published password."""
+    from app.demo.seed import DEMO_USERS
+    from app.main import create_app
+    from app.orchestration.services import SyncDispatcher
+
+    monkeypatch.setenv("AIML66_SEED_ON_START", "1")
+    monkeypatch.setenv("AIML66_ADMIN_PASSWORD", "Deploy-Secret-2026")
+    app = create_app(tmp_path / "deploy.db", dispatcher=SyncDispatcher(), pacing=False, sweeper=False)
+    db = app.state.runtime.db
+    seeded_tasks = db.scalar("SELECT COUNT(*) FROM tasks WHERE is_demo=1")
+    assert db.scalar("SELECT COUNT(*) FROM users WHERE is_demo=1") == len(DEMO_USERS)
+    assert seeded_tasks > 0
+
+    admin = next(u for u in DEMO_USERS if u["role"] == "admin")
+    client_user = next(u for u in DEMO_USERS if u["role"] == "client")
+    with TestClient(app) as c:
+        assert c.post("/api/auth/login", json={"email": admin["email"], "password": admin["password"]}).status_code == 401
+        assert c.post("/api/auth/login", json={"email": admin["email"], "password": "Deploy-Secret-2026"}).status_code == 200
+        assert c.post("/api/auth/login", json={"email": client_user["email"], "password": client_user["password"]}).status_code == 200
+        assert all(a["role"] != "admin" for a in c.get("/api/auth/demo-accounts").json())
+
+    # a restart on the same database does not seed twice
+    again = create_app(tmp_path / "deploy.db", dispatcher=SyncDispatcher(), pacing=False, sweeper=False)
+    assert again.state.runtime.db.scalar("SELECT COUNT(*) FROM tasks WHERE is_demo=1") == seeded_tasks
