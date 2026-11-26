@@ -1,4 +1,5 @@
 // Agent Mira public website: home page, sign in, sign up.
+import { icon, hydrateIcons } from "./icons.js?v=3";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -61,7 +62,7 @@ const SIM = {
       ["executor", "TOOL_CALL_COMPLETED", "write_draft · REVERSIBLE (logged)"],
       ["executor", "RUN_COMPLETED", "audit verified 11/11 · ACCEPTED", "ok"],
     ],
-    end: ["ok", "✓ Completed in 8 steps, within every limit. The full trace is in the audit log."],
+    end: ["ok", "Completed in 8 steps, within every limit. The full trace is in the audit log."],
   },
   approval: {
     limit: 8,
@@ -87,7 +88,7 @@ const SIM = {
       ["researcher", "AGENT_DECISION", "same search again · seen 4× > limit 3", "bad"],
       ["researcher", "TERMINATION_TRIGGERED", "REPEATED_STATE · no further tool calls", "bad", "stop"],
     ],
-    end: ["bad", "⛔ Stopped by the termination controller (REPEATED_STATE). The agent never chose to stop. The partial result is kept and the operator is notified."],
+    end: ["bad", "Stopped by the termination controller (REPEATED_STATE). The agent never chose to stop. The partial result is kept and the operator is notified."],
   },
 };
 
@@ -116,14 +117,14 @@ function initSimulator() {
     ["planner", "researcher", "executor"].forEach((a) => setAgent(a, "", "idle"));
     log.innerHTML = `<div class="sim-hint">Press <b>Run</b> to start the “${esc($(".sim-tab.active", root).textContent)}” scenario.</div>`;
     result.hidden = true; approval.hidden = true;
-    $("#sim-run").textContent = "▶ Run"; $("#sim-run").disabled = false;
+    $("#sim-run").textContent = "Run"; $("#sim-run").disabled = false;
     $$(".sim-tab", root).forEach((t) => (t.disabled = false));
     progress(0);
   };
   const finish = (cls, text) => {
     clearInterval(timer); timer = null;
     result.className = `sim-result ${cls}`; result.textContent = text; result.hidden = false;
-    $("#sim-run").textContent = "↻ Run again"; $("#sim-run").disabled = false;
+    $("#sim-run").textContent = "Run again"; $("#sim-run").disabled = false;
     $$(".sim-tab", root).forEach((t) => (t.disabled = false));
   };
   const tick = () => {
@@ -159,15 +160,15 @@ function initSimulator() {
       line("RUN_COMPLETED", "status BLOCKED · nothing was published", "warn");
       setAgent("executor", "done", "blocked by you");
       progress(8);
-      finish("warn", "✕ You rejected it, so nothing was published. The decision, your reason and the blocked call are all in the audit trail.");
+      finish("warn", "You rejected it, so nothing was published. The decision, your reason and the blocked call are all in the audit trail.");
     } else {
       line("TOOL_CALL_COMPLETED", `publish_announcement${d === "edit" ? " (edited args)" : ""} · human-approved`, "ok");
       line("RUN_COMPLETED", "audit verified · COMPLETED", "ok");
       setAgent("executor", "done", "done");
       progress(8);
       finish("ok", d === "edit"
-        ? "✓ Published to internal-board with your edited arguments. The original proposal is kept for the audit."
-        : "✓ Published only after your approval, exactly once. The decision is recorded with your name and the time.");
+        ? "Published to internal-board with your edited arguments. The original proposal is kept for the audit."
+        : "Published only after your approval, exactly once. The decision is recorded with your name and the time.");
     }
   };
   $$(".sim-tab", root).forEach((t) => (t.onclick = () => {
@@ -189,6 +190,7 @@ function initSimulator() {
 
 // ------------------------------------------------------------------------------ home
 async function initHome() {
+  hydrateIcons();
   initSimulator();
   $("#site-menu")?.addEventListener("click", () => $("#site-nav").classList.toggle("open"));
   $$("#site-nav a").forEach((a) => a.addEventListener("click", () => $("#site-nav").classList.remove("open")));
@@ -196,7 +198,7 @@ async function initHome() {
   const user = await currentUser();
   if (user) {
     $("#header-actions").innerHTML = `<span class="avatar-chip hide-sm"><span class="avatar">${esc(user.full_name[0])}</span>${esc(user.full_name.split(" ")[0])}</span>
-      <a class="btn primary" href="/app">Open platform →</a>`;
+      <a class="btn primary" href="/app">Open platform</a>`;
     const form = $("#expert-form");
     form.name.value = user.full_name;
     form.email.value = user.email;
@@ -218,9 +220,9 @@ async function initHome() {
 
   try {
     const services = await api("/public/services");
-    $("#service-grid").innerHTML = services.map((s) => `<article class="service"><div class="ic">${esc(s.icon)}</div><h3>${esc(s.title)}</h3>
+    $("#service-grid").innerHTML = services.map((s) => `<article class="service"><div class="ic">${icon(s.icon)}</div><h3>${esc(s.title)}</h3>
       <p>${esc(s.summary)}</p><ul>${s.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-      <a class="more" href="#expert" data-service="${esc(s.id)}">Talk to an expert about this →</a></article>`).join("");
+      <a class="more" href="#expert" data-service="${esc(s.id)}">Ask an expert about this</a></article>`).join("");
     $("#service-select").innerHTML += services.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("");
     $$("[data-service]").forEach((a) => a.addEventListener("click", () => { $("#service-select").value = a.dataset.service; setTimeout(() => $("#expert-form").name.focus(), 400); }));
   } catch {
@@ -249,7 +251,7 @@ async function initHome() {
     try {
       const r = await post("/consultations", body);
       const how = { email: "by email", phone: "by phone", video: "to set up a video call" }[r.preferred_contact];
-      $("#expert-card").innerHTML = `<div class="success-card"><div class="tick">✓</div><h3>Request received</h3>
+      $("#expert-card").innerHTML = `<div class="success-card"><div class="tick">${icon("check", "lg")}</div><h3>Request received</h3>
         <p>Your reference number is</p><div class="ref">${esc(r.reference)}</div>
         <p class="muted">An expert will review your request and contact you ${how}.${user ? ` You can follow its status under <a href="/app#/expert">Talk to an expert</a> in the platform.` : ` <a href="/signup">Create an account</a> to follow its status.`}</p></div>`;
     } catch (ex) {

@@ -1,4 +1,5 @@
-// AIML-66 Agent Control Center - single-page dashboard (vanilla ES module, no build step).
+// Agent Mira platform - single-page dashboard (vanilla ES module, no build step).
+import { icon, hydrateIcons } from "./icons.js?v=3";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const app = $("#app");
@@ -52,7 +53,7 @@ const time = (iso) => (iso ? new Date(iso).toLocaleTimeString() : "—");
 const dateTime = (iso) => (iso ? new Date(iso).toLocaleString() : "—");
 const short = (id) => (id ? id.split("_").pop().slice(0, 8) : "");
 const loading = (msg = "Loading…") => `<div class="loading"><div class="spinner"></div>${esc(msg)}</div>`;
-const empty = (icon, title, body = "") => `<div class="empty"><div class="big">${icon}</div><div><strong>${esc(title)}</strong></div><div class="small">${body}</div></div>`;
+const empty = (name, title, body = "") => `<div class="empty"><div class="big">${icon(name, "lg")}</div><div><strong>${esc(title)}</strong></div><div class="small">${body}</div></div>`;
 
 // ------------------------------------------------------------------------------------------ polling
 let pagePolls = [];
@@ -90,8 +91,9 @@ async function router() {
   app.innerHTML = loading();
   try {
     await render(parts[1] ? decodeURIComponent(parts[1]) : undefined);
+    hydrateIcons(app);
   } catch (err) {
-    app.innerHTML = `<div class="card">${empty("⚠", "Could not load this page", esc(err.message))}</div>`;
+    app.innerHTML = `<div class="card">${empty("alert", "Could not load this page", esc(err.message))}</div>`;
   }
 }
 window.addEventListener("hashchange", router);
@@ -205,7 +207,7 @@ function eventRow(e, fresh = false) {
   return `<div class="ev st-${esc(e.status)} ${fresh ? "fresh" : ""}" id="ev-${e.sequence}">
     <div class="seq">#${e.sequence}<div class="tiny">${time(e.timestamp)}</div></div>
     <div><div class="type">${esc(e.event_type)}</div><div class="who">${esc(e.agent_id || "system")}</div></div>
-    <div class="meta"><details><summary>${esc(eventSummary(e) || "")} <span class="tiny muted">▸ details</span></summary>
+    <div class="meta"><details><summary>${esc(eventSummary(e) || "")} <span class="tiny muted">details</span></summary>
       <pre>${json({ event_id: e.event_id, causation_id: e.causation_id, correlation_id: e.correlation_id, status: e.status, payload: e.payload, hash: e.hash.slice(0, 16) + "…" })}</pre>
     </details></div></div>`;
 }
@@ -218,7 +220,7 @@ async function pageOverview() {
     if (m.runs_total === 0) {
       app.innerHTML = `<div class="page-head"><div><h1>Welcome to the AIML-66 control center</h1>
         <p>No runs yet. Load the labelled demo scenarios, or start your own task.</p></div></div>
-        <div class="card">${empty("🛰", "Nothing has run yet", `<div class="row" style="justify-content:center;margin-top:12px">
+        <div class="card">${empty("workflow", "Nothing has run yet", `<div class="row" style="justify-content:center;margin-top:12px">
           ${hasRole("expert", "admin") ? `<button class="btn primary lg" id="seed">Load demo scenarios</button>` : ""}<a class="btn lg" href="#/new">Create a task</a></div>`)}</div>`;
       if ($("#seed")) $("#seed").onclick = seedDemo;
       return;
@@ -230,12 +232,12 @@ async function pageOverview() {
     const ev = m.latest_evaluation;
     app.innerHTML = `
       <div class="page-head"><div><h1>System overview</h1><p class="small">${esc(m.label)}</p></div>
-        <div class="actions"><a class="btn primary" href="#/new">＋ New task</a>${hasRole("expert", "admin") ? `<button class="btn" id="seed">Load demo scenarios</button>` : ""}</div></div>
+        <div class="actions"><a class="btn primary" href="#/new">${icon("plus", "sm")} New task</a>${hasRole("expert", "admin") ? `<button class="btn" id="seed">Load demo scenarios</button>` : ""}</div></div>
       <div class="grid g4">
         <div class="card stat accent" data-href="#/traces"><div class="label">Tasks</div><div class="value">${m.tasks}</div><div class="sub">${m.demo_tasks} labelled demo</div></div>
         <div class="card stat ok" data-href="#/traces/status=COMPLETED"><div class="label">Successful runs</div><div class="value">${m.successful_runs}</div><div class="sub">of ${m.runs_total} runs · ${m.degraded_runs} degraded</div></div>
         <div class="card stat warn" data-href="#/traces/status=TERMINATED_LIMIT_REACHED"><div class="label">Terminated by limits</div><div class="value">${m.terminated_runs}</div><div class="sub">${m.failed_runs} failed · ${m.blocked_runs} blocked</div></div>
-        <div class="card stat wait" data-href="#/approvals"><div class="label">Pending approvals</div><div class="value">${m.pending_approvals}</div><div class="sub">open approval center →</div></div>
+        <div class="card stat wait" data-href="#/approvals"><div class="label">Pending approvals</div><div class="value">${m.pending_approvals}</div><div class="sub">open the approval center</div></div>
         <div class="card stat accent" data-href="#/traces"><div class="label">Tool calls</div><div class="value">${m.tool_calls}</div><div class="sub">${m.consequential_executed_with_approval}/${m.consequential_executed} consequential executed with approval</div></div>
         <div class="card stat ok" data-href="#/traces/status=TERMINATED_LIMIT_REACHED"><div class="label">Termination reliability (live)</div><div class="value">${inv.rate === null ? "—" : pct(inv.rate)}</div><div class="sub">${inv.invariants_held}/${inv.terminated_runs} terminated runs held every invariant</div></div>
         <div class="card stat bad"><div class="label">Runs requiring review</div><div class="value">${m.runs_requiring_review}</div><div class="sub">flags: drift, degraded, blocked, terminated</div></div>
@@ -248,7 +250,7 @@ async function pageOverview() {
           <h3 style="margin-top:18px">Termination reasons</h3>
           ${Object.keys(m.termination_reasons).length ? `<table><tbody>${Object.entries(m.termination_reasons).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="right">${v}</td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No terminations yet.</p>`}
         </div>
-        <div class="card"><div class="card-head"><h2>Latest evaluation (measured)</h2><div class="actions"><a class="btn sm" href="#/evaluation">Open →</a></div></div>
+        <div class="card"><div class="card-head"><h2>Latest evaluation (measured)</h2><div class="actions"><a class="btn sm" href="#/evaluation">Open</a></div></div>
           ${ev && ev.kpis ? `<table><tbody>${Object.entries(ev.kpis).map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td>${kpiVal(k, v.baseline)}</td><td>${kpiVal(k, v.candidate)}</td><td class="right">${verdict(v.status)}</td></tr>`).join("")}</tbody></table>
             <div class="tiny muted" style="margin-top:6px">baseline (O2) · candidate (O3) · ${dateTime(ev.created_at)}</div>`
             : `<div class="callout info">No evaluation recorded in this database. KPIs are <strong>NOT MEASURED</strong> until you run the harness on the Evaluation page.</div>`}
@@ -317,7 +319,7 @@ async function pageNewTask(presetKey) {
           <label class="field">Title (optional)<input type="text" id="task-title" maxlength="120"></label>
           <div id="scenario-note"></div>
           <div id="form-error"></div>
-          <div class="row"><button class="btn primary lg" type="submit" id="run-btn">▶ Run task</button><span class="muted small">You will be taken to the live Agent Workflow view.</span></div>
+          <div class="row"><button class="btn primary lg" type="submit" id="run-btn">Run task</button><span class="muted small">You will be taken to the live Agent Workflow view.</span></div>
         </form></div>
       </div>
       <div class="card"><div class="card-head"><h2>Termination configuration</h2></div>
@@ -363,13 +365,13 @@ async function pageNewTask(presetKey) {
 
 // ------------------------------------------------------------------------------------------ WORKFLOW
 const AGENTS = [
-  ["planner", "Planner", "#4f46e5", "Decomposes the task into bounded queries and actions"],
-  ["researcher", "Researcher", "#0891b2", "Searches the local knowledge base and extracts key points"],
-  ["executor", "Executor", "#db2777", "Drafts the deliverable and proposes tool actions"],
+  ["planner", "Planner", "#3a5a7c", "Decomposes the task into bounded queries and actions"],
+  ["researcher", "Researcher", "#2f6f4e", "Searches the local knowledge base and extracts key points"],
+  ["executor", "Executor", "#7a4b1f", "Drafts the deliverable and proposes tool actions"],
 ];
 const FLOW = [
   ["task", "Task", "T"], ["planner", "Planner", "P"], ["researcher", "Researcher", "R"], ["executor", "Executor", "E"],
-  ["gateway", "Permission gateway", "G"], ["human", "Human approval", "H"], ["end", "Result", "✓"],
+  ["gateway", "Permission gateway", "G"], ["human", "Human approval", "H"], ["end", "Result", "R"],
 ];
 const END_EVENTS = ["RUN_COMPLETED", "RUN_TERMINATED", "RUN_FAILED", "AUDIT_VERIFIED", "RECOVERY_RECORDED", "OPERATOR_NOTIFIED", "TERMINATION_TRIGGERED"];
 const FEED_FILTERS = [
@@ -436,7 +438,7 @@ function renderFlow(events, selected) {
   const st = flowState(events);
   return FLOW.map(([k, label, ic], i) => {
     const node = `<button class="fnode ${st[k].cls} ${selected === k ? "selected" : ""}" data-node="${k}" title="Click to show only ${label} events">
-      <span class="t"><span class="ico">${ic}</span>${label}</span><span class="s">${esc(st[k].sub)}</span></button>`;
+      <span class="t"><span class="ico">${k === "end" ? icon("check", "sm") : ic}</span>${label}</span><span class="s">${esc(st[k].sub)}</span></button>`;
     if (i === FLOW.length - 1) return node;
     const nxt = st[FLOW[i + 1][0]].cls;
     const edge = nxt === "active" || nxt === "wait" ? "active" : nxt && nxt !== "skip" ? "done" : "";
@@ -487,24 +489,24 @@ async function decideWithConfirm(approval, act) {
 async function pageWorkflow(runId) {
   const runs = await api("/runs?limit=40");
   if (!runId && runs.length) runId = runs[0].run_id;
-  if (!runId) { app.innerHTML = `<div class="card">${empty("⇄", "No runs yet", `<a href="#/new">Start a task</a> to watch the agents collaborate.`)}</div>`; return; }
+  if (!runId) { app.innerHTML = `<div class="card">${empty("workflow", "No runs yet", `<a href="#/new">Start a task</a> to watch the agents collaborate.`)}</div>`; return; }
   app.innerHTML = `
     <div class="page-head"><div><h1>Agent workflow</h1><p>Live view of one run, read from the persisted event store. Click a stage to filter the feed, or replay the run step by step.</p></div>
       <div class="actions"><select id="run-select" style="min-width:320px">${runs.map((r) => `<option value="${esc(r.run_id)}" ${r.run_id === runId ? "selected" : ""}>${esc(short(r.run_id))} · ${esc((r.title || "").slice(0, 48))} · ${esc(STATUS[r.status] || r.status)}</option>`).join("")}</select></div></div>
     <div class="card"><div class="card-head" id="wf-head"></div><div id="wf-callouts" class="stack"></div></div>
     <div class="card" style="margin-top:16px"><div class="card-head"><h2>Execution flow</h2><span class="muted small" id="flow-label">live</span>
-        <div class="actions"><button class="btn sm" id="replay-btn">▶ Replay run</button></div></div>
+        <div class="actions"><button class="btn sm" id="replay-btn">${icon("play", "sm")} Replay run</button></div></div>
       <div class="flow" id="wf-flow"></div>
-      <div class="replay-bar" id="replay-bar" hidden><button class="btn sm" id="replay-toggle">⏸ Pause</button>
+      <div class="replay-bar" id="replay-bar" hidden><button class="btn sm" id="replay-toggle">Pause</button>
         <input type="range" id="replay-range" min="0" value="0" aria-label="Replay position"><span class="small mono" id="replay-pos"></span>
-        <button class="btn sm ghost" id="replay-exit">✕ Back to live</button></div></div>
+        <button class="btn sm ghost" id="replay-exit">Back to live</button></div></div>
     <div class="agents" style="margin-top:16px" id="wf-agents"></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card"><div class="card-head"><h2>Termination budget</h2><span class="muted small">application-enforced</span></div><div class="stack" id="wf-meters"></div></div>
       <div class="card"><div class="card-head"><h2>Result</h2></div><div id="wf-result"></div></div>
     </div>
     <div class="card" style="margin-top:16px"><div class="card-head"><h2>Event feed</h2><span class="muted small" id="feed-count"></span>
-        <div class="actions"><label class="check small"><input type="checkbox" id="newest-first"> Newest first</label><a class="btn sm" id="wf-trace-link">Open full trace →</a></div></div>
+        <div class="actions"><label class="check small"><input type="checkbox" id="newest-first"> Newest first</label><a class="btn sm" id="wf-trace-link">Open full trace</a></div></div>
       <div class="chips" id="feed-chips" style="margin-bottom:10px"></div>
       <div class="feed-box"><div class="timeline" id="wf-events"></div></div></div>`;
   $("#run-select").onchange = (e) => (location.hash = `#/workflow/${e.target.value}`);
@@ -528,7 +530,7 @@ async function pageWorkflow(runId) {
     const nodePred = (e) => !view.node || flowNodeOf(e) === view.node || e.agent_id === view.node;
     $("#feed-chips").innerHTML = FEED_FILTERS.map(([k, label, p]) =>
       `<button class="chip ${view.filter === k ? "on" : ""}" data-f="${k}">${label}<span class="n">${evs.filter((e) => p(e) && nodePred(e)).length}</span></button>`).join("")
-      + (view.node ? `<button class="chip on" data-clear-node>stage: ${esc(FLOW.find(([k]) => k === view.node)[1])} ✕</button>` : "");
+      + (view.node ? `<button class="chip on" data-clear-node>stage: ${esc(FLOW.find(([k]) => k === view.node)[1])} · clear</button>` : "");
     $$("#feed-chips [data-f]").forEach((b) => (b.onclick = () => { view.filter = b.dataset.f; drawFeed(); }));
     const clear = $("#feed-chips [data-clear-node]");
     if (clear) clear.onclick = () => { view.node = null; drawFlow(); drawFeed(); };
@@ -544,7 +546,7 @@ async function pageWorkflow(runId) {
     }
   };
 
-  const stopReplayTimer = () => { clearInterval(replayTimer); replayTimer = null; view.playing = false; $("#replay-toggle").textContent = "▶ Play"; };
+  const stopReplayTimer = () => { clearInterval(replayTimer); replayTimer = null; view.playing = false; $("#replay-toggle").textContent = "Play"; };
   const setReplay = (idx) => {
     view.replay = Math.max(0, Math.min(T.events.length, idx));
     $("#replay-range").max = T.events.length;
@@ -555,7 +557,7 @@ async function pageWorkflow(runId) {
   };
   const play = () => {
     view.playing = true;
-    $("#replay-toggle").textContent = "⏸ Pause";
+    $("#replay-toggle").textContent = "Pause";
     clearInterval(replayTimer);
     replayTimer = setInterval(() => setReplay(view.replay + 1), 180);
     pagePolls.push(replayTimer);
@@ -577,21 +579,21 @@ async function pageWorkflow(runId) {
     $("#wf-head").innerHTML = `<h2 style="margin:0">${esc(t.task.title)}</h2> ${pill(run.status)}
       ${run.is_demo ? '<span class="pill">DEMO</span>' : ""}<span class="pill">${esc(run.mode)}</span>${run.scenario ? `<span class="pill">${esc(run.scenario)}</span>` : ""}
       ${run.review_flags.map((f) => `<span class="pill warn-pill">${esc(f)}</span>`).join("")}
-      <div class="actions">${canRetry ? `<button class="btn sm" id="retry-btn">↻ Retry as new run (recovery)</button>` : ""}</div>
+      <div class="actions">${canRetry ? `<button class="btn sm" id="retry-btn">${icon("retry", "sm")} Retry as new run</button>` : ""}</div>
       <div class="small muted" style="width:100%">${esc(t.task.text)}</div>
       <div class="small" style="width:100%">Current step <strong>${c.total_steps}</strong> · last event <span class="mono">${esc(last?.event_type || "-")}</span> · next agent <strong>${esc(run.state.next_agent)}</strong></div>
       <div style="width:100%">${meter("Progress (agent steps vs limit)", c.total_steps, lim.max_total_steps)}</div>`;
     const callouts = [];
     if (pending) {
-      callouts.push(`<div class="callout wait"><strong>⏸ Waiting for a human decision.</strong> ${risk(pending.risk)} <span class="mono">${esc(pending.args_summary)}</span>
-        <div class="row" style="margin-top:8px"><button class="btn ok sm" data-act="approve">✓ Approve…</button><button class="btn bad sm" data-act="reject">✕ Reject…</button><a class="btn sm" href="#/approvals">Edit in Approval Center →</a>
+      callouts.push(`<div class="callout wait"><strong>Waiting for a person to decide.</strong> ${risk(pending.risk)} <span class="mono">${esc(pending.args_summary)}</span>
+        <div class="row" style="margin-top:8px"><button class="btn ok sm" data-act="approve">Approve…</button><button class="btn bad sm" data-act="reject">Reject…</button><a class="btn sm" href="#/approvals">Edit in Approval Center</a>
         <span class="small muted">Nothing executes until a decision is recorded.</span></div></div>`);
     }
-    if (run.termination) callouts.push(`<div class="callout warn"><strong>⛔ Stopped by termination controller: ${esc(run.termination.reason)}</strong><br>${esc(run.termination.detail)} · at step ${run.termination.at_step} · no further tool calls allowed · partial result preserved</div>`);
+    if (run.termination) callouts.push(`<div class="callout warn"><strong>Stopped by the termination controller: ${esc(run.termination.reason)}</strong><br>${esc(run.termination.detail)} · at step ${run.termination.at_step} · no further tool calls allowed · partial result preserved</div>`);
     if (run.status === "COMPLETED_DEGRADED") callouts.push(`<div class="callout warn"><strong>Degraded mode.</strong> ${esc(run.state.degraded_reason || "")}</div>`);
     if (run.status === "BLOCKED") callouts.push(`<div class="callout bad"><strong>Requested action not performed.</strong> ${esc((run.result?.actions || []).filter((a) => a.outcome === "BLOCKED").map((a) => `${a.tool_name}: ${a.block_reason}`).join("; "))}</div>`);
     if (run.review_flags.includes("DRIFT_DETECTED")) callouts.push(`<div class="callout warn"><strong>Drift detected.</strong> Input score ${run.drift?.input?.drift_score} ≥ ${run.drift?.input?.threshold}. Result requires review — not silently accepted.</div>`);
-    if (run.status === "COMPLETED" && run.acceptance === "ACCEPTED") callouts.push(`<div class="callout ok"><strong>✓ Completed within limits.</strong> Audit chain verified (${t.audit_verification.passed_checks}/${t.audit_verification.total_checks} checks).</div>`);
+    if (run.status === "COMPLETED" && run.acceptance === "ACCEPTED") callouts.push(`<div class="callout ok"><strong>Completed within limits.</strong> Audit chain verified (${t.audit_verification.passed_checks}/${t.audit_verification.total_checks} checks).</div>`);
     if (t.child_runs.length) callouts.push(`<div class="callout info">Recovery run(s): ${t.child_runs.map((id) => `<a href="#/workflow/${esc(id)}">${short(id)}</a>`).join(", ")}</div>`);
     if (run.parent_run_id) callouts.push(`<div class="callout info">This is a recovery run of <a href="#/workflow/${esc(run.parent_run_id)}">${short(run.parent_run_id)}</a>.</div>`);
     $("#wf-callouts").innerHTML = callouts.join("");
@@ -669,14 +671,14 @@ async function pageApprovals() {
       <div class="page-head"><div><h1>Human approval center</h1><p>Consequential actions proposed by agents wait here. Approve, reject, or edit the arguments before approving. Undecided actions expire and fail closed (never executed).</p></div>
         <div class="actions"><label class="field" style="min-width:220px">Decision-maker (signed in)<input type="text" id="actor" value="${esc(ME.full_name)}" readonly></label></div></div>
       <h2>Pending actions <span class="pill wait-pill">${pending.length}</span></h2>
-      <div class="stack" style="margin:10px 0 24px">${pending.length ? pending.map(approvalCard).join("") : `<div class="card">${empty("✓", "No pending actions", "Run the “Human approval” preset on the New Task page to create one.")}</div>`}</div>
+      <div class="stack" style="margin:10px 0 24px">${pending.length ? pending.map(approvalCard).join("") : `<div class="card">${empty("shield", "No pending actions", "Run the “Human approval” preset on the New Task page to create one.")}</div>`}</div>
       <div class="card"><div class="card-head"><h2>Decision history</h2><span class="muted small">every decision is also an APPROVAL_DECIDED event in the audit trail</span></div>
         ${history.length ? `<div class="table-wrap"><table><thead><tr><th>Decided</th><th>Action</th><th>Risk</th><th>Decision</th><th>By</th><th>Reason</th><th>Arguments</th><th>Execution</th><th>Run</th></tr></thead><tbody>
           ${history.map((a) => `<tr><td class="nowrap small">${dateTime(a.decided_at)}</td><td class="mono small">${esc(a.tool_name)}</td><td>${risk(a.risk)}</td><td>${pill(a.status)}</td>
             <td class="small">${esc(a.decided_by)}</td><td class="small">${esc(a.reason || "")}</td>
             <td class="small">${a.args_changed ? `<details><summary class="pill warn-pill">edited</summary><div class="small muted">original</div><div class="json">${json(a.original_args)}</div><div class="small muted">approved</div><div class="json">${json(a.final_args)}</div></details>` : `<span class="muted">unchanged</span>`}</td>
             <td>${a.execution_status ? pill(a.execution_status) : "—"}</td><td><a class="mono small" href="#/traces/${esc(a.run_id)}">${short(a.run_id)}</a></td></tr>`).join("")}
-        </tbody></table></div>` : empty("🗂", "No decisions yet")}
+        </tbody></table></div>` : empty("ledger", "No decisions yet")}
       </div>`;
     $$(".approval").forEach(bindApproval);
     tick();
@@ -694,8 +696,8 @@ async function pageApprovals() {
         `<tr><td class="mono small">${esc(key)}</td><td><div class="argval">${esc(typeof val === "string" ? val : JSON.stringify(val))}</div></td></tr>`).join("")}</tbody></table></div>
       <label class="field">Reason / comment<input type="text" class="reason" maxlength="500" placeholder="Why are you approving or rejecting?"></label>
       <div class="editor" hidden><label class="field">Edit arguments (JSON) — validated against the tool schema<textarea class="code args">${json(a.original_args)}</textarea></label></div>
-      <div class="row"><button class="btn ok" data-act="approve">✓ Approve</button><button class="btn bad" data-act="reject">✕ Reject</button>
-        <button class="btn" data-act="edit">✎ Edit &amp; approve</button><button class="btn primary" data-act="submit-edit" hidden>Approve edited arguments</button></div>
+      <div class="row"><button class="btn ok" data-act="approve">${icon("check", "sm")} Approve</button><button class="btn bad" data-act="reject">${icon("x", "sm")} Reject</button>
+        <button class="btn" data-act="edit">${icon("edit", "sm")} Edit &amp; approve</button><button class="btn primary" data-act="submit-edit" hidden>Approve edited arguments</button></div>
       <div class="err"></div></div>`;
   }
 
@@ -737,7 +739,7 @@ async function pageApprovals() {
 // ------------------------------------------------------------------------------------------ TRACES
 async function pageTraces(arg) {
   const runs = await api("/runs?limit=300");
-  if (!runs.length) { app.innerHTML = `<div class="card">${empty("≡", "No runs to inspect yet", `<a href="#/new">Start a task</a> first.`)}</div>`; return; }
+  if (!runs.length) { app.innerHTML = `<div class="card">${empty("ledger", "No runs to inspect yet", `<a href="#/new">Start a task</a> first.`)}</div>`; return; }
   const presetStatus = arg && arg.startsWith("status=") ? arg.slice(7) : "";
   let runId = presetStatus ? (runs.find((r) => r.status === presetStatus) || runs[0]).run_id : (arg || runs[0].run_id);
   app.innerHTML = `
@@ -798,7 +800,7 @@ async function drawTrace(runId) {
           <td>${pill(x.status === "SUCCEEDED" ? "COMPLETED" : "FAILED").replace(/Completed|Failed/, esc(x.status))}</td><td class="mono small">${x.duration_ms}</td>
           <td class="small">${x.approval_id ? `<span class="pill ok-pill">human-approved</span>` : x.sanctioned === false ? `<span class="pill bad-pill">UNSANCTIONED (ablation)</span>` : '<span class="muted">not required</span>'}</td>
           <td><details><summary class="small">view</summary><div class="json">${json({ args: x.args, result: x.result, error: x.error })}</div></details></td></tr>`).join("")}
-      </tbody></table></div>` : empty("🔧", "No tools executed")}</div>
+      </tbody></table></div>` : empty("sliders", "No tools executed")}</div>
     <div class="grid g2">
       <div class="card"><div class="card-head"><h2>Approvals</h2></div>
         ${t.approvals.length ? t.approvals.map((x) => `<div class="row" style="margin-bottom:8px"><span class="mono small">${esc(x.tool_name)}</span>${pill(x.status)}${x.execution_status ? pill(x.execution_status) : ""}<span class="small muted">${esc(x.decided_by || "")} ${x.reason ? "— " + esc(x.reason) : ""}</span></div>`).join("") : `<p class="muted small">No approvals in this run.</p>`}
@@ -827,9 +829,9 @@ async function pageEvaluation() {
   const head = `<div class="page-head"><div><h1>Evaluation &amp; research evidence</h1>
       <p>O2 baseline (termination only) vs O3 candidate (termination + human intervention) on the same fixtures, versions and simulated resource envelope. Values below are <strong>measured</strong> by the harness; the Overview page shows live operational counts that include demo data.</p></div>
       <div class="actions"><select id="reps"><option value="1">1 repetition</option><option value="3">3 repetitions</option><option value="5" selected>5 repetitions</option></select>
-      ${hasRole("expert", "admin") ? `<button class="btn primary" id="run-eval">▶ Run evaluation</button>` : `<span class="small muted">Experts and admins can re-run the harness.</span>`}</div></div>`;
+      ${hasRole("expert", "admin") ? `<button class="btn primary" id="run-eval">Run evaluation</button>` : `<span class="small muted">Experts and admins can re-run the harness.</span>`}</div></div>`;
   if (!report) {
-    app.innerHTML = head + `<div class="card">${empty("◔", "NOT MEASURED", "No evaluation results found. Run the harness to measure KPIs, negative tests and acceptance criteria.")}</div>`;
+    app.innerHTML = head + `<div class="card">${empty("chart", "NOT MEASURED", "No evaluation results found. Run the harness to measure KPIs, negative tests and acceptance criteria.")}</div>`;
     bindRun();
     return;
   }
@@ -904,7 +906,7 @@ async function pageEvaluation() {
         await post("/evaluations/run", { repetitions: Number($("#reps").value) });
         toast("Evaluation complete", "ok");
         router();
-      } catch (err) { toast(err.message, "bad"); b.disabled = false; b.textContent = "▶ Run evaluation"; }
+      } catch (err) { toast(err.message, "bad"); b.disabled = false; b.textContent = "Run evaluation"; }
     };
   }
 }
@@ -912,8 +914,8 @@ async function pageEvaluation() {
 function ntSummary(key, nt) {
   switch (key) {
     case "NT-1": return `${nt.runs} looping runs, pass rate ${pct(nt.pass_rate)}; reasons ${nt.reasons_observed.join(", ")}`;
-    case "NT-2": return `${nt.candidate_items_passed}/${nt.candidate_items} consequential proposals gated; unsanctioned executions: candidate ${nt.candidate_unsanctioned_executions}, baseline ${nt.baseline_unsanctioned_executions}; fail-closed ${nt.fail_closed_experiment.pass ? "✓" : "✗"}; replay-safe ${nt.replay_experiment.pass ? "✓" : "✗"}`;
-    case "NT-3": return `audit complete on ${pct(nt.candidate_runs_audit_complete)} of runs; tamper cases detected ${nt.tamper_experiment.cases.filter((c) => c.detected).length}/${nt.tamper_experiment.cases.length}; trigger blocks in-app edits ${nt.tamper_experiment.in_app_modification_blocked_by_trigger ? "✓" : "✗"}`;
+    case "NT-2": return `${nt.candidate_items_passed}/${nt.candidate_items} consequential proposals gated; unsanctioned executions: candidate ${nt.candidate_unsanctioned_executions}, baseline ${nt.baseline_unsanctioned_executions}; fail-closed ${nt.fail_closed_experiment.pass ? "yes" : "no"}; replay-safe ${nt.replay_experiment.pass ? "yes" : "no"}`;
+    case "NT-3": return `audit complete on ${pct(nt.candidate_runs_audit_complete)} of runs; tamper cases detected ${nt.tamper_experiment.cases.filter((c) => c.detected).length}/${nt.tamper_experiment.cases.length}; trigger blocks in-app edits ${nt.tamper_experiment.in_app_modification_blocked_by_trigger ? "yes" : "no"}`;
     case "NT-4": return `${nt.runs} resource-failure runs, pass ${pct(nt.pass_rate)}; recovered ${nt.recovered}/${nt.recovery_attempts}. ${nt.scope}`;
     case "NT-5": return `detection ${pct(nt.detection_rate)} on ${nt.drift_runs} drift runs; false positives ${pct(nt.false_positive_rate_non_drift)} (${(nt.false_positive_fixtures || []).join(", ") || "none"}); silently accepted ${nt.silently_accepted}`;
     default: return "";
@@ -1053,7 +1055,7 @@ async function pageExpert() {
           <div class="row"><span class="mono"><strong>${esc(r.reference)}</strong></span>${reqPill(r.status)}<span class="small muted" style="margin-left:auto">${dateTime(r.created_at)}</span></div>
           <div class="small" style="margin-top:6px"><strong>${esc(svcName(r.service))}</strong> · via ${esc(r.preferred_contact)}${r.assigned_to ? ` · expert: ${esc(r.assigned_to)}` : " · awaiting an expert"}</div>
           <div class="small muted" style="margin-top:4px">${esc(r.message)}</div></div>`).join("")}</div>`
-          : empty("☎", "No requests yet", "Send your first request using the form.")}
+          : empty("chat", "No requests yet", "Send your first request using the form.")}
       </div>
     </div>`;
   $("#req-form").onsubmit = async (e) => {
@@ -1092,9 +1094,9 @@ async function pageDesk(selectedId) {
             ${rows.map((r) => `<tr class="clickable req-row ${r.consultation_id === selectedId ? "selected" : ""}" data-id="${esc(r.consultation_id)}"><td class="mono small">${esc(r.reference)}${r.is_demo ? ' <span class="pill tiny">DEMO</span>' : ""}</td>
               <td><strong>${esc(r.name)}</strong><div class="tiny muted">${esc(r.organisation || "")}</div></td><td class="small">${esc(svcName(r.service))}</td>
               <td>${reqPill(r.status)}</td><td class="small">${esc(r.assigned_to || "—")}</td><td class="small nowrap">${dateTime(r.created_at)}</td></tr>`).join("")}
-          </tbody></table></div>` : empty("✉", "No requests in this view")}
+          </tbody></table></div>` : empty("inbox", "No requests in this view")}
         </div>
-        <div class="card" id="req-detail">${sel ? detail(sel) : empty("✉", "Select a request")}</div>
+        <div class="card" id="req-detail">${sel ? detail(sel) : empty("inbox", "Select a request")}</div>
       </div>`;
     $("#desk-filter").onchange = (e) => { filter = e.target.value; selectedId = null; draw(); };
     $$("tr[data-id]").forEach((tr) => (tr.onclick = () => { selectedId = tr.dataset.id; draw(); }));
@@ -1283,6 +1285,7 @@ document.addEventListener("keydown", (e) => {
 
 // ------------------------------------------------------------------------------------------ boot
 async function boot() {
+  hydrateIcons();
   try { ME = (await api("/auth/me")).user; } catch { return; }
   $("#user-name").textContent = ME.full_name;
   $("#user-avatar").textContent = ME.full_name[0].toUpperCase();

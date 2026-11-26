@@ -6,7 +6,7 @@
   <title>Platform · Agent Mira</title>
   <meta name="description" content="Event-Driven Multi-Agent Coordination with Intervention and Termination Control - KL University capstone AIML-66">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=2.5">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div class="shell">
@@ -15,38 +15,38 @@
         <div class="brand-mark">M</div>
         <div>
           <div class="brand-title">Agent Mira</div>
-          <div class="brand-sub">AIML-66 · Control center</div>
+          <div class="brand-sub">AIML-66 platform</div>
         </div>
       </div>
       <nav class="nav" id="nav">
-        <a href="#/overview" data-page="overview"><span class="ico">◧</span>Overview</a>
-        <a href="#/new" data-page="new"><span class="ico">＋</span>New Task</a>
-        <a href="#/workflow" data-page="workflow"><span class="ico">⇄</span>Agent Workflow</a>
-        <a href="#/approvals" data-page="approvals"><span class="ico">✓</span>Approval Center <span class="nav-badge" id="nav-pending" hidden>0</span></a>
-        <a href="#/traces" data-page="traces"><span class="ico">≡</span>Execution Traces</a>
-        <a href="#/evaluation" data-page="evaluation"><span class="ico">◔</span>Evaluation</a>
-        <a href="#/settings" data-page="settings"><span class="ico">⚙</span>Settings</a>
+        <a href="#/overview" data-page="overview"><span class="ico" data-icon="overview"></span>Overview</a>
+        <a href="#/new" data-page="new"><span class="ico" data-icon="plus"></span>New Task</a>
+        <a href="#/workflow" data-page="workflow"><span class="ico" data-icon="workflow"></span>Agent Workflow</a>
+        <a href="#/approvals" data-page="approvals"><span class="ico" data-icon="shield"></span>Approval Center <span class="nav-badge" id="nav-pending" hidden>0</span></a>
+        <a href="#/traces" data-page="traces"><span class="ico" data-icon="ledger"></span>Execution Traces</a>
+        <a href="#/evaluation" data-page="evaluation"><span class="ico" data-icon="chart"></span>Evaluation</a>
+        <a href="#/settings" data-page="settings"><span class="ico" data-icon="sliders"></span>Settings</a>
         <div class="nav-sep">Services</div>
-        <a href="#/expert" data-page="expert"><span class="ico">☎</span>Talk to an expert</a>
-        <a href="#/desk" data-page="desk" data-roles="expert admin"><span class="ico">✉</span>Expert Desk <span class="nav-badge" id="nav-desk" hidden>0</span></a>
-        <a href="#/users" data-page="users" data-roles="admin"><span class="ico">👥</span>Users</a>
-        <a href="#/about" data-page="about"><span class="ico">ⓘ</span>About Project</a>
+        <a href="#/expert" data-page="expert"><span class="ico" data-icon="chat"></span>Talk to an expert</a>
+        <a href="#/desk" data-page="desk" data-roles="expert admin"><span class="ico" data-icon="inbox"></span>Expert Desk <span class="nav-badge" id="nav-desk" hidden>0</span></a>
+        <a href="#/users" data-page="users" data-roles="admin"><span class="ico" data-icon="users"></span>Users</a>
+        <a href="#/about" data-page="about"><span class="ico" data-icon="info"></span>About Project</a>
       </nav>
       <div class="sidebar-foot">
         <div class="pill pill-sim" title="Agents use a deterministic rule-based provider, not a language model">Simulated provider</div>
-        <a class="small" href="/" style="color:#94a3b8">← Back to website</a>
+        <a class="small" href="/">Back to website</a>
         <div class="muted small">KL University · Capstone I + II</div>
       </div>
     </aside>
     <div class="main">
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"><span data-icon="menu"></span></button>
         <div class="topbar-title" id="page-title">Overview</div>
         <div class="topbar-right">
-          <button class="search-btn" id="palette-btn" aria-label="Search and commands">🔍 <span class="txt">Search pages, runs, actions…</span> <span class="kbd">Ctrl K</span></button>
+          <button class="search-btn" id="palette-btn" aria-label="Search and commands"><span data-icon="search"></span> <span class="txt">Search pages, runs, actions…</span> <span class="kbd">Ctrl K</span></button>
           <span class="health" id="health"><span class="dot"></span><span id="health-text">connecting…</span></span>
-          <button class="icon-btn" id="notif-btn" aria-label="Notifications">🔔<span class="badge" id="notif-count" hidden>0</span></button>
-          <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">◐</button>
+          <button class="icon-btn" id="notif-btn" aria-label="Notifications"><span data-icon="bell"></span><span class="badge" id="notif-count" hidden>0</span></button>
+          <button class="icon-btn" id="theme-btn" aria-label="Toggle theme"><span data-icon="moon"></span></button>
           <div class="user-menu">
             <button class="user-chip" id="user-btn" aria-haspopup="true"><span class="avatar" id="user-avatar">·</span><span class="user-meta"><span id="user-name">…</span><span class="pill tiny" id="user-role"></span></span></button>
             <div class="user-pop" id="user-pop" hidden>
@@ -63,6 +63,6 @@
     </div>
   </div>
   <div class="toast-host" id="toasts" aria-live="polite"></div>
-  <script type="module" src="app.js?v=2.5"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>

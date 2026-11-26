@@ -158,6 +158,10 @@ scripts/           setup, start_backend, start_frontend, run_tests, seed_demo, r
 PROJECT_STATUS.md  PRESENTATION_GUIDE.md  DEMO_SCRIPT.md
 ```
 
+## Design
+
+The interface was redesigned to remove the generic "AI-generated" look, following the audit-and-passes method of [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0; method only, no code installed). The audit, direction and passes are recorded in [docs/DESIGN_AUDIT.md](docs/DESIGN_AUDIT.md).
+
 ## Requirements compliance
 
 A requirement-by-requirement audit against the master prompt, with evidence, is in [docs/REQUIREMENTS_COMPLIANCE.md](docs/REQUIREMENTS_COMPLIANCE.md).
