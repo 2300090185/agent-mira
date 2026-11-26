@@ -115,7 +115,7 @@ Seeding creates 5 demo accounts (admin, 2 experts, 2 clients), 7 expert requests
 ## Making the platform reachable from other devices
 
 * **Same Wi-Fi (for example the classroom):** run `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1 -Public`. The script prints the address, such as `http://192.168.1.20:8000`. Allow Python through Windows Firewall when asked. Demo-account quick sign-in is hidden from other devices.
-* **Internet:** host it behind HTTPS (for example a cloud VM with Caddy or Nginx, or a container platform). Set `AIML66_COOKIE_SECURE=1`, `AIML66_DEMO_MODE=0` and `AIML66_CORS_ORIGINS=https://your-domain`, and follow the checklist in `docs/DEMO_ACCOUNTS.md`. This is not done or verified in this build.
+* **Internet:** the repository deploys to Render as a Docker web service (`Dockerfile`, `render.yaml`, branch `deploy-render`). The public deployment uses HTTPS-only session cookies, re-seeds demo data on an empty database and locks the admin account with a secret password. Steps and free-tier limits are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## 10. Troubleshooting
 
