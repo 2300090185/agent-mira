@@ -11,11 +11,43 @@ All bodies are JSON. Unknown fields are rejected (`422`). Errors return `{"detai
 | 409 | Approval already decided or expired (decisions cannot be replayed) |
 | 422 | Validation error (task text, settings, edited tool arguments) |
 
-## Meta
+## Authentication
+
+The platform API (everything under `/api` except the public endpoints below) requires a signed-in session. Signing in sets an HttpOnly, SameSite=Lax cookie (`aiml66_session`, 8 hours). Missing or expired sessions get `401`; a wrong role gets `403`.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/auth/register` | `{"full_name", "email", "password", "organisation"?}` → `201` and signs in. Always role `client`. Password: 8–128 characters with a letter and a digit |
+| POST | `/auth/login` | `{"email", "password"}` → `200` and signs in; `401` if wrong; `429` after 5 failures in 5 minutes |
+| POST | `/auth/logout` | Revokes the session |
+| GET | `/auth/me` | Current user (`401` if signed out) |
+| GET | `/auth/session` | Current user or `{"user": null}` (public pages) |
+| GET | `/auth/demo-accounts` | Demo credentials, only to localhost and only when `AIML66_DEMO_MODE` is not `0` |
+
+## Public website endpoints (no sign-in)
 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/health` | Status, version, DB check, provider (`provider_is_simulated: true`) |
+| GET | `/public/services` | Services shown on the home page |
+| GET | `/public/summary` | Aggregate counts (runs, runs stopped, actions reviewed, audited events) + latest measured KPI-1 |
+| POST | `/consultations` | "Talk to an expert": `{"name", "email", "phone"?, "organisation"?, "service", "preferred_contact": "email" or "phone" or "video", "preferred_time"?, "message", "consent": true}` → `{"reference": "REQ-1008", ...}`. Rate limit 5 per 10 minutes per address; honeypot field `website` must be empty |
+
+## Expert desk and users
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/consultations?status=` | any | Experts and admins see all requests; clients see their own |
+| PATCH | `/consultations/{id}` | expert, admin | `{"status"?, "assign_to_me"?, "note"?}` — appends to the activity log |
+| GET | `/users` | admin | List accounts |
+| PUT | `/users/{id}/role` | admin | `{"role": "client" or "expert" or "admin"}` (cannot demote yourself) |
+
+Role-restricted platform actions: `POST /demo/seed` and `POST /evaluations/run` (expert, admin); `PUT /settings` (admin). Approval decisions use the signed-in user as the decision-maker.
+
+## Meta
+
+| Method | Path | Description |
+|---|---|---|
 | GET | `/scenarios` | Demo presets (task text, behaviour profile, limit overrides) |
 | GET | `/tools` | Tool allowlist with registered and effective risk, argument JSON schemas |
 | GET | `/notifications` | Operator notifications (terminations, approvals, expiries, failures) |

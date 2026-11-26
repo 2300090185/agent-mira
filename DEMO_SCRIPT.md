@@ -14,10 +14,18 @@ powershell -ExecutionPolicy Bypass -File scripts\seed_demo.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1 -Repetitions 5
 ```
 
-Open <http://127.0.0.1:8000>, set browser zoom to 110–125 % for the projector, and keep <http://127.0.0.1:8000/docs> in a second tab.
+Open <http://127.0.0.1:8000> (the public website). Sign in later from `/signin` using the demo accounts in `docs/DEMO_ACCOUNTS.md`. Set browser zoom to 110–125 % for the projector, and keep <http://127.0.0.1:8000/docs> in a second tab.
 Check: the Overview shows about 11 runs, the **Approval Center** badge shows **1 pending** (left on purpose for the live approval), and the Evaluation page shows measured KPIs.
 
 ---
+
+## Opening — The platform (about 45 s)
+
+1. Show the **home page**: hero, services, how it works, the live counts strip.
+2. Scroll to **Talk to an expert**, fill in the form as a visitor, and submit. Point out the reference number (e.g. *REQ-1008*).
+3. **Sign in** → click the demo button **expert: Asha**. You land in the platform.
+4. Open **Expert Desk**: the new request is at the top with contact details. Click **Assign to me** to show the status change and activity log. Mention that seven sample requests show every stage.
+5. Optional: sign out, then sign in as **client: Priya** → **Talk to an expert** shows only her own requests, and the Expert Desk is not visible to clients.
 
 ## Demo A — Normal multi-agent collaboration (about 60 s)
 

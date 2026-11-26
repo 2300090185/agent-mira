@@ -11,6 +11,19 @@ A runnable, local, event-driven multi-agent system (Planner → Researcher → E
 | Opaque, undebuggable execution | **Typed events** on an event bus, **append-only hash-chained event store**, trace explorer, audit verifier | O4 |
 | Unproven claims | **Evaluation harness**: dev + held-out fixtures, independent oracle, KPI-1…6, NT-1…5, AC-1…4 | O5 |
 
+It is delivered as a web platform, **AgentSentinel** (a placeholder brand name; rename it in `frontend/*.html`):
+
+| Page | URL | Who |
+|---|---|---|
+| Public home page: services, how it works, **Talk to an expert** form, FAQ | `/` | Everyone |
+| Sign in / Sign up | `/signin`, `/signup` | Everyone |
+| Platform (control center): overview, new task, agent workflow, approvals, traces, evaluation, settings | `/app` | Signed-in users |
+| Talk to an expert (send and follow your requests) | `/app#/expert` | Signed-in users |
+| **Expert Desk**: handle incoming requests (assign, status, notes, contact details) | `/app#/desk` | Experts, admins |
+| Users (change roles) | `/app#/users` | Admins |
+
+Accounts use PBKDF2-hashed passwords and HttpOnly session cookies. Roles are `client` (anyone who signs up), `expert` and `admin`. Approval decisions are recorded under the signed-in user's name. Demo accounts and the demo data are described in [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md).
+
 > **Important:** the agents run on a **deterministic, rule-based simulated provider** with a local knowledge base. It is *not* a language model. This keeps the demo offline, free, CPU-only and reproducible. All consequential tools are **simulated** (they only write to a local `outbox` table).
 
 ---
@@ -69,7 +82,9 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 
 ## 7. Open the application
 
-* Dashboard: <http://127.0.0.1:8000>
+* Website (home page): <http://127.0.0.1:8000>
+* Sign in: <http://127.0.0.1:8000/signin>. Use a demo account from `docs/DEMO_ACCOUNTS.md`, or sign up.
+* Platform: <http://127.0.0.1:8000/app>
 * API docs (Swagger UI): <http://127.0.0.1:8000/docs>
 * Health check: <http://127.0.0.1:8000/api/health>
 
@@ -79,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1
 ```
 
-Equivalent: `python -m pytest` from the repository root. Last verified result: **72 passed** (unit, integration and API system tests, about 10 s).
+Equivalent: `python -m pytest` from the repository root. Last verified result: **88 passed** (unit, integration, API system and platform/auth tests, about 35 s).
 
 ## 9. Load demo scenarios and run the evaluation
 
@@ -88,7 +103,12 @@ powershell -ExecutionPolicy Bypass -File scripts\seed_demo.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1 -Repetitions 5
 ```
 
-You can also click **Load demo scenarios** on the Overview page and **Run evaluation** on the Evaluation page. Seeded records are labelled `[DEMO …]` and `is_demo = 1`. Research KPIs come only from the evaluation harness (`evaluation\results\latest.json`, `evaluation\reports\latest.md`).
+Seeding creates 5 demo accounts (admin, 2 experts, 2 clients), 7 expert requests and 22 agent runs. You can also click **Load demo scenarios** on the Overview page (expert or admin) and **Run evaluation** on the Evaluation page. Seeded records are labelled `[DEMO …]` and `is_demo = 1`. Research KPIs come only from the evaluation harness (`evaluation\results\latest.json`, `evaluation\reports\latest.md`).
+
+## Making the platform reachable from other devices
+
+* **Same Wi-Fi (for example the classroom):** run `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1 -Public`. The script prints the address, such as `http://192.168.1.20:8000`. Allow Python through Windows Firewall when asked. Demo-account quick sign-in is hidden from other devices.
+* **Internet:** host it behind HTTPS (for example a cloud VM with Caddy or Nginx, or a container platform). Set `AIML66_COOKIE_SECURE=1`, `AIML66_DEMO_MODE=0` and `AIML66_CORS_ORIGINS=https://your-domain`, and follow the checklist in `docs/DEMO_ACCOUNTS.md`. This is not done or verified in this build.
 
 ## 10. Troubleshooting
 
@@ -99,6 +119,8 @@ You can also click **Load demo scenarios** on the Overview page and **Run evalua
 | `Address already in use` / port 8000 busy | `scripts\start_backend.ps1 -Port 8010`, then open <http://127.0.0.1:8010>. |
 | `ModuleNotFoundError: No module named 'app'` | Run commands from the repository root; use `--app-dir backend` for uvicorn. |
 | Dashboard shows *API offline* | The backend is not running, or it is on another port. |
+| Sign-in says *too many failed attempts* | Wait 5 minutes (protection against password guessing), or restart the server. |
+| Pages look outdated after an update | Press Ctrl+F5 to reload without the browser cache. |
 | Want a clean demo | Stop the server, run `scripts\start_backend.ps1 -Fresh`, then seed again. |
 
 ---

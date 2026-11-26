@@ -30,12 +30,21 @@ _Last updated: 2026-11-26 (end of implementation session)_
 | Demo seeding (labelled) | Done | `app/demo/seed.py`, `scripts/seed_demo.ps1` |
 | Docs, presentation guide, demo script, viva questions | Done | `docs/`, `PRESENTATION_GUIDE.md`, `DEMO_SCRIPT.md` |
 
+### Platform update (same day)
+
+* Public website (`/`): home page with services, how it works, platform features, live counts, FAQ and a **Talk to an expert** request form.
+* **Sign up / Sign in** pages. Accounts use PBKDF2 password hashes, HttpOnly session cookies and sign-in throttling. Roles: client, expert, admin.
+* The control center moved to `/app` behind sign-in. New pages: **Talk to an expert** (send and follow requests), **Expert Desk** (experts/admins: assign, status, notes), **Users** (admin: roles). Approval decisions are recorded under the signed-in user.
+* More demo data: 5 demo accounts, 7 expert requests at every stage, 22 runs (13 scenarios + 8 everyday tasks). See `docs/DEMO_ACCOUNTS.md`.
+* `scripts\start_backend.ps1 -Public` serves the site to other devices on the same network.
+* Tests: 88 passed (16 new platform tests). Browser-verified: home (desktop and mobile), visitor request, sign-in as expert, Expert Desk assignment, client "my requests", sign-up with validation.
+
 ## 3. Current run commands
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1      # http://127.0.0.1:8000  and /docs
-powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1          # 72 passed
+powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1          # 88 passed
 powershell -ExecutionPolicy Bypass -File scripts\seed_demo.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1 -Repetitions 5
 ```
@@ -56,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1 -Repetitions
 | 4 | KPI-5 N/A | By design | The simulated provider has no confidence output. The method is documented. |
 | 5 | No real LLM integration | Scope | Provider interface + placeholder only (`agents/provider.py`). |
 | 6 | O1 stakeholder validation | Pending | No stakeholder evidence was supplied, so none is claimed (`docs/problem_validation.md`). |
-| 7 | No authentication on the local dashboard | Local demo only | See `docs/limitations.md`. |
+| 7 | Accounts are basic (no email verification, password reset or MFA); no emails are sent for expert requests | Local demo | See `docs/limitations.md`. |
 
 ## 6. Bugs found and fixed during the session
 

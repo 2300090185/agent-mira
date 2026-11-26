@@ -19,6 +19,8 @@ from app.orchestration.orchestrator import Orchestrator
 from app.orchestration.services import NotificationService, RecoveryService, SettingsService, SyncDispatcher
 from app.orchestration.task_manager import TaskManager
 from app.persistence.db import Database
+from app.platform.auth import AuthService
+from app.platform.consultations import ConsultationService
 from app.tools.builtin import build_registry
 from app.tools.gateway import PermissionGateway
 from app.tools.registry import ToolRegistry
@@ -43,6 +45,8 @@ class Runtime:
     orchestrator: Orchestrator
     metrics: MetricsService
     dispatcher: Any
+    auth: AuthService
+    consultations: ConsultationService
 
 
 def build_runtime(
@@ -80,4 +84,4 @@ def build_runtime(
     return Runtime(db=db, clock=clock, bus=bus, store=store, audit=audit, registry=registry, settings=settings,
                    approvals=approvals, gateway=gateway, recovery=recovery, notifications=notifications,
                    verifier=verifier, trace=trace, tasks=tasks, orchestrator=orchestrator, metrics=metrics,
-                   dispatcher=dispatcher)
+                   dispatcher=dispatcher, auth=AuthService(db, clock), consultations=ConsultationService(db, clock))

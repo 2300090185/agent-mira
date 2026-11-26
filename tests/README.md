@@ -18,3 +18,4 @@ or `powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1`.
 | `test_gateway_and_policy.py` | Tool policy, validation, circuit breaker, drift monitor, KPI maths |
 | `test_orchestration.py` | Multi-agent flow, persistence, traces, recovery, tamper detection, all scenarios |
 | `test_api_system.py` | HTTP system tests: health, fresh DB, demo workflow A–E, settings, frontend served, seeding, evaluation |
+| `test_platform.py` | Website pages, sign-up/sign-in/sign-out, password rules, throttling, roles, talk-to-an-expert requests, Expert Desk, users |

@@ -28,12 +28,30 @@ def run(rt, text, **kwargs):
     return run_id, rt.trace.trace(run_id)
 
 
+ADMIN = {"email": "admin@test.example", "password": "Admin12345", "full_name": "Test Admin"}
+
+
 @pytest.fixture
-def client(tmp_path):
+def app_instance(tmp_path):
     from app.main import create_app
 
-    app = create_app(tmp_path / "test.db", dispatcher=SyncDispatcher(), pacing=False, sweeper=False)
-    with TestClient(app) as c:
+    return create_app(tmp_path / "test.db", dispatcher=SyncDispatcher(), pacing=False, sweeper=False)
+
+
+@pytest.fixture
+def anon(app_instance):
+    """Unauthenticated browser."""
+    with TestClient(app_instance) as c:
+        yield c
+
+
+@pytest.fixture
+def client(app_instance):
+    """Browser signed in as an admin."""
+    app_instance.state.runtime.auth.ensure_user(role="admin", **ADMIN)
+    with TestClient(app_instance) as c:
+        resp = c.post("/api/auth/login", json={"email": ADMIN["email"], "password": ADMIN["password"]})
+        assert resp.status_code == 200
         yield c
 
 

@@ -179,7 +179,54 @@ CREATE TABLE IF NOT EXISTS evaluations (
     summary TEXT NOT NULL,
     results_path TEXT
 );
+
+-- ---------------------------------------------------------------- platform: accounts
+CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    full_name TEXT NOT NULL,
+    organisation TEXT,
+    role TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    is_demo INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    last_login_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(user_id),
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    revoked INTEGER NOT NULL DEFAULT 0
+);
+
+-- ---------------------------------------------------------------- platform: talk to an expert
+CREATE TABLE IF NOT EXISTS consultations (
+    consultation_id TEXT PRIMARY KEY,
+    reference TEXT NOT NULL UNIQUE,
+    user_id TEXT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT,
+    organisation TEXT,
+    service TEXT NOT NULL,
+    preferred_contact TEXT NOT NULL,
+    preferred_time TEXT,
+    message TEXT NOT NULL,
+    status TEXT NOT NULL,
+    assigned_to TEXT,
+    notes TEXT NOT NULL DEFAULT '[]',
+    is_demo INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_consultations_status ON consultations(status);
 """
+
+# Columns added after the first release; applied to existing databases on startup.
+MIGRATIONS = [("tasks", "created_by", "TEXT")]
 
 
 class Database:
@@ -197,6 +244,10 @@ class Database:
             if self.path != ":memory:":
                 self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.executescript(SCHEMA)
+            for table, column, ctype in MIGRATIONS:
+                cols = {r[1] for r in self._conn.execute(f"PRAGMA table_info({table})").fetchall()}
+                if column not in cols:
+                    self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ctype}")
 
     # ------------------------------------------------------------------ basic access
     def execute(self, sql: str, params: tuple | list = ()) -> int:

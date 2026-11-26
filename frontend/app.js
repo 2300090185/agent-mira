@@ -6,9 +6,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const json = (o) => esc(JSON.stringify(o, null, 2));
 
 async function api(path, opts = {}) {
-  const res = await fetch("/api" + path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const res = await fetch("/api" + path, { headers: { "Content-Type": "application/json" }, credentials: "same-origin", ...opts });
   let data = null;
   try { data = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401) {
+    location.replace(`/signin?next=${encodeURIComponent("/app" + location.hash)}`);
+    throw new Error("Please sign in");
+  }
   if (!res.ok) {
     const d = data?.detail;
     const msg = typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg || x).join("; ") : res.statusText;
@@ -64,16 +68,23 @@ const PAGES = {
   traces: ["Execution Traces", pageTraces],
   evaluation: ["Evaluation & Research", pageEvaluation],
   settings: ["Settings", pageSettings],
+  expert: ["Talk to an Expert", pageExpert],
+  desk: ["Expert Desk", pageDesk, ["expert", "admin"]],
+  users: ["Users", pageUsers, ["admin"]],
   about: ["About the Project", pageAbout],
 };
+
+let ME = null;
+const hasRole = (...roles) => ME && roles.includes(ME.role);
 
 async function router() {
   clearPolls();
   const parts = location.hash.replace(/^#\/?/, "").split("/");
-  const key = PAGES[parts[0]] ? parts[0] : "overview";
+  let key = PAGES[parts[0]] ? parts[0] : "overview";
+  if (PAGES[key][2] && !hasRole(...PAGES[key][2])) key = "overview";
   const [title, render] = PAGES[key];
   $("#page-title").textContent = title;
-  document.title = `${title} · AIML-66`;
+  document.title = `${title} · AgentSentinel`;
   $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === key));
   $("#sidebar").classList.remove("open");
   app.innerHTML = loading();
@@ -104,9 +115,14 @@ async function refreshHeader() {
     const c = $("#notif-count");
     c.hidden = unread === 0;
     c.textContent = unread;
+    if (hasRole("expert", "admin")) {
+      const fresh = (await api("/consultations?status=NEW")).length;
+      $("#nav-desk").hidden = fresh === 0;
+      $("#nav-desk").textContent = fresh;
+    }
     $("#notif-panel").innerHTML = notes.length
       ? notes.map((n) => `<div class="notif-item"><span class="pill ${n.severity === "error" ? "bad-pill" : n.severity === "warning" ? "warn-pill" : "info-pill"}">${esc(n.kind)}</span>
-          <div>${esc(n.message)}</div><div class="tiny muted">${dateTime(n.created_at)}${n.run_id ? ` · <a href="#/traces/${esc(n.run_id)}">open trace</a>` : ""}</div></div>`).join("")
+          <div>${esc(n.message)}</div><div class="tiny muted">${dateTime(n.created_at)}${n.run_id ? ` · <a href="#/traces/${esc(n.run_id)}">open trace</a>` : ""}${n.kind === "CONSULTATION_REQUESTED" ? ` · <a href="#/desk">open desk</a>` : ""}</div></div>`).join("")
       : `<div class="notif-item muted">No notifications yet.</div>`;
   } catch { /* header is best-effort */ }
 }
@@ -203,8 +219,8 @@ async function pageOverview() {
       app.innerHTML = `<div class="page-head"><div><h1>Welcome to the AIML-66 control center</h1>
         <p>No runs yet. Load the labelled demo scenarios, or start your own task.</p></div></div>
         <div class="card">${empty("🛰", "Nothing has run yet", `<div class="row" style="justify-content:center;margin-top:12px">
-          <button class="btn primary lg" id="seed">Load demo scenarios</button><a class="btn lg" href="#/new">Create a task</a></div>`)}</div>`;
-      $("#seed").onclick = seedDemo;
+          ${hasRole("expert", "admin") ? `<button class="btn primary lg" id="seed">Load demo scenarios</button>` : ""}<a class="btn lg" href="#/new">Create a task</a></div>`)}</div>`;
+      if ($("#seed")) $("#seed").onclick = seedDemo;
       return;
     }
     const st = m.runs_by_status;
@@ -214,7 +230,7 @@ async function pageOverview() {
     const ev = m.latest_evaluation;
     app.innerHTML = `
       <div class="page-head"><div><h1>System overview</h1><p class="small">${esc(m.label)}</p></div>
-        <div class="actions"><a class="btn primary" href="#/new">＋ New task</a><button class="btn" id="seed">Load demo scenarios</button></div></div>
+        <div class="actions"><a class="btn primary" href="#/new">＋ New task</a>${hasRole("expert", "admin") ? `<button class="btn" id="seed">Load demo scenarios</button>` : ""}</div></div>
       <div class="grid g4">
         <div class="card stat accent"><div class="label">Tasks</div><div class="value">${m.tasks}</div><div class="sub">${m.demo_tasks} labelled demo</div></div>
         <div class="card stat ok"><div class="label">Successful runs</div><div class="value">${m.successful_runs}</div><div class="sub">of ${m.runs_total} runs · ${m.degraded_runs} degraded</div></div>
@@ -248,7 +264,7 @@ async function pageOverview() {
           ${m.recent_events.map((e) => `<tr><td class="nowrap">${time(e.timestamp)}</td><td class="mono small">${esc(e.event_type)}</td><td class="small">${esc(e.agent_id || "system")}</td><td><a class="mono small" href="#/traces/${esc(e.run_id)}">${short(e.run_id)}</a></td></tr>`).join("")}
           </tbody></table></div></div>
       </div>`;
-    $("#seed").onclick = seedDemo;
+    if ($("#seed")) $("#seed").onclick = seedDemo;
     $$("tr[data-run]").forEach((tr) => (tr.onclick = () => (location.hash = `#/workflow/${tr.dataset.run}`)));
   };
   await render();
@@ -467,7 +483,7 @@ async function pageApprovals() {
     const history = list.filter((a) => a.status !== "PENDING");
     app.innerHTML = `
       <div class="page-head"><div><h1>Human approval center</h1><p>Consequential actions proposed by agents wait here. Approve, reject, or edit the arguments before approving. Undecided actions expire and fail closed (never executed).</p></div>
-        <div class="actions"><label class="field" style="min-width:220px">Decision-maker<input type="text" id="actor" value="${esc(cfg.settings.operator_name)}" maxlength="64"></label></div></div>
+        <div class="actions"><label class="field" style="min-width:220px">Decision-maker (signed in)<input type="text" id="actor" value="${esc(ME.full_name)}" readonly></label></div></div>
       <h2>Pending actions <span class="pill wait-pill">${pending.length}</span></h2>
       <div class="stack" style="margin:10px 0 24px">${pending.length ? pending.map(approvalCard).join("") : `<div class="card">${empty("✓", "No pending actions", "Run the “Human approval” preset on the New Task page to create one.")}</div>`}</div>
       <div class="card"><div class="card-head"><h2>Decision history</h2><span class="muted small">every decision is also an APPROVAL_DECIDED event in the audit trail</span></div>
@@ -608,7 +624,7 @@ async function pageEvaluation() {
   const head = `<div class="page-head"><div><h1>Evaluation &amp; research evidence</h1>
       <p>O2 baseline (termination only) vs O3 candidate (termination + human intervention) on the same fixtures, versions and simulated resource envelope. Values below are <strong>measured</strong> by the harness; the Overview page shows live operational counts that include demo data.</p></div>
       <div class="actions"><select id="reps"><option value="1">1 repetition</option><option value="3">3 repetitions</option><option value="5" selected>5 repetitions</option></select>
-      <button class="btn primary" id="run-eval">▶ Run evaluation</button></div></div>`;
+      ${hasRole("expert", "admin") ? `<button class="btn primary" id="run-eval">▶ Run evaluation</button>` : `<span class="small muted">Experts and admins can re-run the harness.</span>`}</div></div>`;
   if (!report) {
     app.innerHTML = head + `<div class="card">${empty("◔", "NOT MEASURED", "No evaluation results found. Run the harness to measure KPIs, negative tests and acceptance criteria.")}</div>`;
     bindRun();
@@ -676,6 +692,7 @@ async function pageEvaluation() {
   bindRun();
 
   function bindRun() {
+    if (!$("#run-eval")) return;
     $("#run-eval").onclick = async () => {
       const b = $("#run-eval");
       b.disabled = true;
@@ -740,9 +757,10 @@ async function pageSettings() {
           <dt>LLM API key present</dt><dd>${cfg.provider.llm_api_key_present ? "yes (value never displayed)" : "no"}</dd>
           <dt>LLM integration</dt><dd>${cfg.provider.llm_integration_available ? "available" : "not implemented in this build (future work)"}</dd></dl></div>
       <div id="settings-error"></div>
-      <div class="row"><button class="btn primary lg" type="submit">Save settings</button><button class="btn" type="button" id="reset">Discard changes</button></div>
+      ${hasRole("admin") ? `<div class="row"><button class="btn primary lg" type="submit">Save settings</button><button class="btn" type="button" id="reset">Discard changes</button></div>`
+        : `<div class="callout info">Read-only: only administrators can change settings.</div>`}
     </form>`;
-  $("#reset").onclick = () => router();
+  if ($("#reset")) $("#reset").onclick = () => router();
   $("#settings-form").onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -801,8 +819,150 @@ async function pageAbout() {
     </div>`;
 }
 
+// ------------------------------------------------------------------------------------------ TALK TO AN EXPERT (all users)
+const REQ_STATUS = { NEW: "info-pill", CONTACTED: "wait-pill", SCHEDULED: "warn-pill", CLOSED: "ok-pill" };
+const reqPill = (s) => `<span class="pill ${REQ_STATUS[s] || ""}">${esc(s)}</span>`;
+
+async function pageExpert() {
+  const [services, mine] = await Promise.all([api("/public/services"), api("/consultations")]);
+  const svcName = (id) => services.find((s) => s.id === id)?.title || "General enquiry";
+  app.innerHTML = `
+    <div class="page-head"><div><h1>Talk to an expert</h1><p>Send a request to our expert team. An expert reviews it and contacts you by your preferred method. You can follow the status here.</p></div></div>
+    <div class="grid g2">
+      <div class="card"><div class="card-head"><h2>New request</h2></div>
+        <form id="req-form" class="stack" novalidate>
+          <div class="grid g2">
+            <label class="field">Name<input type="text" name="name" value="${esc(ME.full_name)}" maxlength="80"></label>
+            <label class="field">Email<input type="text" name="email" value="${esc(ME.email)}" maxlength="120"></label>
+            <label class="field">Phone <span class="hint">(optional)</span><input type="text" name="phone" maxlength="20"></label>
+            <label class="field">Organisation<input type="text" name="organisation" value="${esc(ME.organisation || "")}" maxlength="120"></label>
+            <label class="field">Service<select name="service"><option value="general">General enquiry</option>${services.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select></label>
+            <label class="field">Preferred contact<select name="preferred_contact"><option value="email">Email</option><option value="phone">Phone call</option><option value="video">Video call</option></select></label>
+          </div>
+          <label class="field">Best time to reach you <span class="hint">(optional)</span><input type="text" name="preferred_time" maxlength="80"></label>
+          <label class="field">How can we help?<textarea name="message" maxlength="2000" placeholder="Describe your workflow and what the agents should and should not do."></textarea></label>
+          <label class="check"><input type="checkbox" name="consent" checked> I agree to be contacted about this request.</label>
+          <div id="req-error"></div>
+          <div><button class="btn primary lg" type="submit">Send to an expert</button></div>
+        </form></div>
+      <div class="card"><div class="card-head"><h2>My requests</h2><span class="muted small">${mine.length} total</span></div>
+        ${mine.length ? `<div class="stack" style="gap:10px">${mine.map((r) => `<div class="card" style="box-shadow:none;padding:14px">
+          <div class="row"><span class="mono"><strong>${esc(r.reference)}</strong></span>${reqPill(r.status)}<span class="small muted" style="margin-left:auto">${dateTime(r.created_at)}</span></div>
+          <div class="small" style="margin-top:6px"><strong>${esc(svcName(r.service))}</strong> · via ${esc(r.preferred_contact)}${r.assigned_to ? ` · expert: ${esc(r.assigned_to)}` : " · awaiting an expert"}</div>
+          <div class="small muted" style="margin-top:4px">${esc(r.message)}</div></div>`).join("")}</div>`
+          : empty("☎", "No requests yet", "Send your first request using the form.")}
+      </div>
+    </div>`;
+  $("#req-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const body = { name: f.elements.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() || null,
+      organisation: f.organisation.value.trim() || null, service: f.service.value, preferred_contact: f.preferred_contact.value,
+      preferred_time: f.preferred_time.value.trim() || null, message: f.message.value.trim(), consent: f.consent.checked };
+    try {
+      const r = await post("/consultations", body);
+      toast(`Request ${r.reference} sent to the expert team`, "ok");
+      router();
+    } catch (err) { $("#req-error").innerHTML = `<div class="callout bad">${esc(err.message)}</div>`; }
+  };
+}
+
+// ------------------------------------------------------------------------------------------ EXPERT DESK (expert, admin)
+async function pageDesk(selectedId) {
+  const [services, all] = await Promise.all([api("/public/services"), api("/consultations")]);
+  const svcName = (id) => services.find((s) => s.id === id)?.title || "General enquiry";
+  let filter = "OPEN";
+  const draw = () => {
+    const counts = all.reduce((acc, r) => ({ ...acc, [r.status]: (acc[r.status] || 0) + 1 }), {});
+    const rows = all.filter((r) => filter === "ALL" || (filter === "OPEN" ? r.status !== "CLOSED" : r.status === filter));
+    const sel = all.find((r) => r.consultation_id === selectedId) || rows[0];
+    selectedId = sel?.consultation_id;
+    app.innerHTML = `
+      <div class="page-head"><div><h1>Expert desk</h1><p>Requests submitted from the website and the platform. Assign one to yourself, contact the person, and record what happened.</p></div></div>
+      <div class="grid g4">
+        ${["NEW", "CONTACTED", "SCHEDULED", "CLOSED"].map((s) => `<div class="card stat ${s === "NEW" ? "accent" : s === "CLOSED" ? "ok" : "wait"}"><div class="label">${s}</div><div class="value">${counts[s] || 0}</div></div>`).join("")}
+      </div>
+      <div class="desk-grid" style="margin-top:16px">
+        <div class="card"><div class="card-head"><h2>Requests</h2><div class="actions"><select id="desk-filter">
+          ${[["OPEN", "Open (not closed)"], ["ALL", "All"], ["NEW", "New"], ["CONTACTED", "Contacted"], ["SCHEDULED", "Scheduled"], ["CLOSED", "Closed"]].map(([v, l]) => `<option value="${v}" ${v === filter ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+          ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Ref</th><th>From</th><th>Service</th><th>Status</th><th>Expert</th><th>Received</th></tr></thead><tbody>
+            ${rows.map((r) => `<tr class="clickable req-row ${r.consultation_id === selectedId ? "selected" : ""}" data-id="${esc(r.consultation_id)}"><td class="mono small">${esc(r.reference)}${r.is_demo ? ' <span class="pill tiny">DEMO</span>' : ""}</td>
+              <td><strong>${esc(r.name)}</strong><div class="tiny muted">${esc(r.organisation || "")}</div></td><td class="small">${esc(svcName(r.service))}</td>
+              <td>${reqPill(r.status)}</td><td class="small">${esc(r.assigned_to || "—")}</td><td class="small nowrap">${dateTime(r.created_at)}</td></tr>`).join("")}
+          </tbody></table></div>` : empty("✉", "No requests in this view")}
+        </div>
+        <div class="card" id="req-detail">${sel ? detail(sel) : empty("✉", "Select a request")}</div>
+      </div>`;
+    $("#desk-filter").onchange = (e) => { filter = e.target.value; selectedId = null; draw(); };
+    $$("tr[data-id]").forEach((tr) => (tr.onclick = () => { selectedId = tr.dataset.id; draw(); }));
+    if (sel) bindDetail(sel);
+  };
+  const detail = (r) => `
+    <div class="card-head"><h2 class="mono" style="margin:0">${esc(r.reference)}</h2>${reqPill(r.status)}</div>
+    <dl class="kv"><dt>Name</dt><dd><strong>${esc(r.name)}</strong></dd><dt>Organisation</dt><dd>${esc(r.organisation || "—")}</dd>
+      <dt>Email</dt><dd><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></dd><dt>Phone</dt><dd>${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : "—"}</dd>
+      <dt>Prefers</dt><dd>${esc(r.preferred_contact)}${r.preferred_time ? ` · ${esc(r.preferred_time)}` : ""}</dd>
+      <dt>Service</dt><dd>${esc(svcName(r.service))}</dd><dt>Account</dt><dd>${r.user_id ? "registered user" : "website visitor"}</dd>
+      <dt>Expert</dt><dd>${esc(r.assigned_to || "unassigned")}</dd></dl>
+    <div class="callout info" style="margin:12px 0">${esc(r.message)}</div>
+    <div class="row">${r.assigned_to !== ME.full_name ? `<button class="btn sm" data-assign>Assign to me</button>` : ""}
+      <select id="req-status" style="width:auto">${["NEW", "CONTACTED", "SCHEDULED", "CLOSED"].map((s) => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    <label class="field" style="margin-top:10px">Add a note<textarea id="req-note" maxlength="1000" placeholder="e.g. Called, scheduled a video call for Friday 11:00"></textarea></label>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-save>Save update</button></div>
+    <h3 style="margin-top:16px">Activity</h3>
+    <div class="stack" style="gap:6px">${r.notes.length ? r.notes.slice().reverse().map((n) => `<div class="note">${esc(n.text)}<span class="tiny muted">${esc(n.by)} · ${dateTime(n.at)}</span></div>`).join("") : `<p class="muted small">No activity yet.</p>`}</div>`;
+  const bindDetail = (r) => {
+    const save = async (change) => {
+      try {
+        const updated = await api(`/consultations/${r.consultation_id}`, { method: "PATCH", body: JSON.stringify(change) });
+        Object.assign(all.find((x) => x.consultation_id === r.consultation_id), updated);
+        toast(`${updated.reference} updated`, "ok");
+        refreshHeader();
+        draw();
+      } catch (err) { toast(err.message, "bad"); }
+    };
+    const assign = $("[data-assign]");
+    if (assign) assign.onclick = () => save({ assign_to_me: true, status: r.status === "NEW" ? "CONTACTED" : r.status });
+    $("[data-save]").onclick = () => {
+      const note = $("#req-note").value.trim();
+      const status = $("#req-status").value;
+      if (!note && status === r.status) { toast("Nothing to save"); return; }
+      save({ status, note: note || null });
+    };
+  };
+  draw();
+}
+
+// ------------------------------------------------------------------------------------------ USERS (admin)
+async function pageUsers() {
+  const users = await api("/users");
+  app.innerHTML = `
+    <div class="page-head"><div><h1>Users</h1><p>People who signed up from the website get the <strong>client</strong> role. Promote team members to <strong>expert</strong> (Expert Desk, demo seeding, evaluation) or <strong>admin</strong> (also settings and users).</p></div></div>
+    <div class="card"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Organisation</th><th>Role</th><th>Joined</th><th>Last sign-in</th></tr></thead><tbody>
+      ${users.map((u) => `<tr><td><strong>${esc(u.full_name)}</strong>${u.is_demo ? ' <span class="pill tiny">DEMO</span>' : ""}</td><td class="small">${esc(u.email)}</td><td class="small">${esc(u.organisation || "—")}</td>
+        <td><select data-user="${esc(u.user_id)}" style="width:auto" ${u.user_id === ME.user_id ? "disabled title='You cannot change your own role'" : ""}>${["client", "expert", "admin"].map((r) => `<option ${r === u.role ? "selected" : ""}>${r}</option>`).join("")}</select></td>
+        <td class="small nowrap">${dateTime(u.created_at)}</td><td class="small nowrap">${dateTime(u.last_login_at)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  $$("select[data-user]").forEach((sel) => (sel.onchange = async () => {
+    try { const u = await put(`/users/${sel.dataset.user}/role`, { role: sel.value }); toast(`${u.full_name} is now ${u.role}`, "ok"); }
+    catch (err) { toast(err.message, "bad"); router(); }
+  }));
+}
+
 // ------------------------------------------------------------------------------------------ boot
-if (!location.hash) location.hash = "#/overview";
-router();
-refreshHeader();
-setInterval(refreshHeader, 3000);
+async function boot() {
+  try { ME = (await api("/auth/me")).user; } catch { return; }
+  $("#user-name").textContent = ME.full_name;
+  $("#user-avatar").textContent = ME.full_name[0].toUpperCase();
+  $("#user-role").textContent = ME.role;
+  $("#user-email").textContent = ME.email;
+  $$("#nav a[data-roles]").forEach((a) => (a.hidden = !a.dataset.roles.split(" ").includes(ME.role)));
+  $("#user-btn").onclick = () => ($("#user-pop").hidden = !$("#user-pop").hidden);
+  document.addEventListener("click", (e) => { if (!e.target.closest(".user-menu")) $("#user-pop").hidden = true; });
+  $("#signout-btn").onclick = async () => { await post("/auth/logout"); location.replace("/"); };
+  if (!location.hash) location.hash = "#/overview";
+  router();
+  refreshHeader();
+  setInterval(refreshHeader, 3000);
+}
+boot();

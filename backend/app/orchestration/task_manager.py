@@ -42,7 +42,8 @@ class TaskManager:
         self.db = db
         self.clock = clock
 
-    def create(self, text: str, title: str | None = None, scenario: str | None = None, is_demo: bool = False) -> dict[str, Any]:
+    def create(self, text: str, title: str | None = None, scenario: str | None = None, is_demo: bool = False,
+               created_by: str | None = None) -> dict[str, Any]:
         if scenario and get_scenario(scenario) is None:
             raise TaskValidationError([f"unknown scenario '{scenario}'"])
         validation = validate_task_text(text)
@@ -57,6 +58,7 @@ class TaskManager:
             "scenario": scenario,
             "validation": dumps(validation),
             "is_demo": int(is_demo),
+            "created_by": created_by,
             "created_at": self.clock.iso_now(),
         })
         return self.get(task_id)

@@ -13,12 +13,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
+from app.api.deps import require_user
+from app.api.platform_routes import public_router
 from app.api.routes import router
 from app.approvals.service import ApprovalError
 from app.config import APP_VERSION, DEFAULT_DB_PATH, FRONTEND_DIR
@@ -26,6 +28,7 @@ from app.core.clock import Clock
 from app.orchestration.runtime import build_runtime
 from app.orchestration.services import SettingsError, ThreadDispatcher
 from app.orchestration.task_manager import TaskValidationError
+from app.platform.auth import AuthError
 
 logging.basicConfig(level=os.environ.get("AIML66_LOG_LEVEL", "INFO"))
 log = logging.getLogger("aiml66")
@@ -73,10 +76,14 @@ def create_app(
     app.state.runtime = runtime
     origins = os.environ.get("AIML66_CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173")
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in origins.split(",") if o.strip()],
-                       allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type"])
+                       allow_methods=["GET", "POST", "PUT", "PATCH"], allow_credentials=True, allow_headers=["Content-Type"])
 
     @app.exception_handler(ApprovalError)
     async def _approval_error(_: Request, exc: ApprovalError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
+
+    @app.exception_handler(AuthError)
+    async def _auth_error(_: Request, exc: AuthError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
 
     @app.exception_handler(TaskValidationError)
@@ -99,7 +106,15 @@ def create_app(
     async def _value_error(_: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(exc)})
 
-    app.include_router(router)
+    app.include_router(public_router)
+    app.include_router(router, dependencies=[Depends(require_user)])
+
+    pages = {"/app": "app.html", "/signin": "signin.html", "/signup": "signup.html"}
+    for route, filename in pages.items():
+        def page(filename: str = filename) -> FileResponse:
+            return FileResponse(FRONTEND_DIR / filename)
+        app.add_api_route(route, page, methods=["GET"], include_in_schema=False)
+
     if FRONTEND_DIR.exists():
         app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
     return app

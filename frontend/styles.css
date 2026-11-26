@@ -144,7 +144,7 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 0; }
 .btn.sm { padding: 5px 10px; font-size: .82rem; }
 .btn.lg { padding: 11px 20px; font-size: 1rem; }
 
-input[type=text], input[type=number], textarea, select {
+input[type=text], input[type=number], input[type=password], input[type=email], textarea, select {
   width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
   border-radius: 9px; padding: 9px 11px;
 }
@@ -303,3 +303,19 @@ tr.clickable { cursor: pointer; }
   .chart-row { grid-template-columns: 1fr; }
   .health { display: none; }
 }
+
+/* platform additions: user menu, nav sections, expert desk */
+.nav-sep { margin: 14px 10px 4px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+.user-menu { position: relative; }
+.user-chip { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 3px 12px 3px 3px; cursor: pointer; font: inherit; }
+.user-chip .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, #4f46e5, #06b6d4); font-size: .82rem; }
+.user-meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; font-size: .84rem; font-weight: 600; }
+.user-meta .pill { padding: 0 6px; font-size: .64rem; }
+.user-pop { position: absolute; right: 0; top: 46px; width: 240px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 12px; display: grid; gap: 8px; z-index: 25; }
+.user-pop a { font-size: .9rem; }
+.desk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+.req-row.selected { background: var(--accent-soft); }
+.note { border-left: 3px solid var(--accent-2); padding: 6px 10px; background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: .86rem; }
+.note .tiny { display: block; }
+@media (max-width: 1100px) { .desk-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .user-meta { display: none; } .user-chip { padding: 3px; } }

@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.agents.provider import provider_status
+from app.api.deps import require_role
 from app.api.schemas import (
     DecisionRequest,
     EditApproveRequest,
@@ -17,7 +18,6 @@ from app.api.schemas import (
     TaskCreate,
 )
 from app.audit.trace import decode_run
-from app.config import APP_VERSION, SCHEMA_VERSION
 from app.core.util import loads
 from app.orchestration.runtime import Runtime
 from app.orchestration.scenarios import list_scenarios
@@ -34,21 +34,6 @@ def _not_found(what: str, ident: str) -> HTTPException:
 
 
 # ---------------------------------------------------------------------- health / meta
-@router.get("/health", tags=["meta"])
-def health(request: Request) -> dict[str, Any]:
-    runtime = rt(request)
-    db_ok = runtime.db.scalar("SELECT 1") == 1
-    return {
-        "status": "ok" if db_ok else "degraded",
-        "version": APP_VERSION,
-        "event_schema_version": SCHEMA_VERSION,
-        "database": "ok" if db_ok else "error",
-        "provider": provider_status()["active_provider"],
-        "provider_is_simulated": True,
-        "time": runtime.clock.iso_now(),
-    }
-
-
 @router.get("/scenarios", tags=["meta"])
 def scenarios() -> list[dict[str, Any]]:
     return list_scenarios()
@@ -64,14 +49,19 @@ def tools(request: Request) -> list[dict[str, Any]]:
 
 @router.get("/notifications", tags=["meta"])
 def notifications(request: Request, limit: int = Query(30, ge=1, le=200)) -> list[dict[str, Any]]:
-    return rt(request).notifications.list(limit)
+    notes = rt(request).notifications.list(limit)
+    user = getattr(request.state, "user", None)
+    if user and user["role"] == "client":
+        notes = [n for n in notes if n["kind"] != "CONSULTATION_REQUESTED"]
+    return notes
 
 
 # ---------------------------------------------------------------------- tasks
 @router.post("/tasks", status_code=201, tags=["tasks"])
 def create_task(body: TaskCreate, request: Request) -> dict[str, Any]:
     runtime = rt(request)
-    task = runtime.tasks.create(body.text, body.title, body.scenario)
+    user = getattr(request.state, "user", None)
+    task = runtime.tasks.create(body.text, body.title, body.scenario, created_by=user["user_id"] if user else None)
     if body.run_immediately:
         run_id = runtime.orchestrator.run_task(task["task_id"])
         task = {**runtime.tasks.get(task["task_id"]), "started_run_id": run_id}
@@ -185,6 +175,10 @@ def get_approval(approval_id: str, request: Request) -> dict[str, Any]:
 
 
 def _actor(request: Request, body: DecisionRequest) -> str:
+    """The decision-maker is the signed-in user (body.actor is ignored when signed in)."""
+    user = getattr(request.state, "user", None)
+    if user:
+        return user["full_name"][:64]
     return (body.actor or rt(request).settings.get().operator_name).strip()
 
 
@@ -239,7 +233,8 @@ def latest_evaluation(request: Request) -> Any:
 
 
 @router.post("/evaluations/run", tags=["evaluation"])
-def run_evaluation_endpoint(request: Request, body: EvaluationRequest | None = None) -> dict[str, Any]:
+def run_evaluation_endpoint(request: Request, body: EvaluationRequest | None = None,
+                            _: dict[str, Any] = Depends(require_role("expert", "admin"))) -> dict[str, Any]:
     from app.evaluation.harness import record_evaluation, run_evaluation
 
     runtime = rt(request)
@@ -267,15 +262,16 @@ def get_settings(request: Request) -> dict[str, Any]:
 
 
 @router.put("/settings", tags=["settings"])
-def put_settings(body: SettingsUpdate, request: Request) -> dict[str, Any]:
+def put_settings(body: SettingsUpdate, request: Request,
+                 admin: dict[str, Any] = Depends(require_role("admin"))) -> dict[str, Any]:
     runtime = rt(request)
-    runtime.settings.update(body.settings, body.actor)
+    runtime.settings.update(body.settings, admin["full_name"][:64])
     return get_settings(request)
 
 
 # ---------------------------------------------------------------------- demo
 @router.post("/demo/seed", tags=["demo"])
-def seed(request: Request) -> dict[str, Any]:
+def seed(request: Request, _: dict[str, Any] = Depends(require_role("expert", "admin"))) -> dict[str, Any]:
     from app.demo.seed import seed_demo
 
     runtime = rt(request)
