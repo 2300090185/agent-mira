@@ -140,6 +140,36 @@ class AuthService:
         self.db.execute("UPDATE users SET last_login_at=? WHERE user_id=?", (self.clock.iso_now(), row["user_id"]))
         return self.get(row["user_id"])
 
+    def login_with_google(self, *, sub: str, email: str, full_name: str | None) -> dict[str, Any]:
+        """Find the account for a verified Google identity, linking or creating it as needed.
+
+        1. Known Google account id -> that user.
+        2. Otherwise an existing account with the same (Google-verified) email -> link it.
+        3. Otherwise create a new ``client`` account with no usable password.
+        """
+        email = email.strip().lower()
+        row = self.db.query_one("SELECT * FROM users WHERE google_sub=?", (sub,))
+        if row is None:
+            row = self.db.query_one("SELECT * FROM users WHERE email=?", (email,))
+            if row is not None:
+                if row.get("google_sub") and row["google_sub"] != sub:
+                    raise AuthConflict("this email is already linked to a different Google account")
+                self.db.execute("UPDATE users SET google_sub=? WHERE user_id=?", (sub, row["user_id"]))
+            else:
+                name = (full_name or email.split("@")[0]).strip()[:80]
+                if len(name) < 2:
+                    name = email.split("@")[0][:80] or "Google user"
+                digest, salt = hash_password(secrets.token_urlsafe(32))  # random: password sign-in impossible
+                user_id = new_id("usr")
+                self.db.insert("users", {
+                    "user_id": user_id, "email": email, "full_name": name, "organisation": None, "role": "client",
+                    "password_hash": digest, "password_salt": salt, "is_demo": 0, "created_at": self.clock.iso_now(),
+                    "google_sub": sub,
+                })
+                row = {"user_id": user_id}
+        self.db.execute("UPDATE users SET last_login_at=? WHERE user_id=?", (self.clock.iso_now(), row["user_id"]))
+        return self.get(row["user_id"])
+
     def create_session(self, user_id: str) -> str:
         token = secrets.token_urlsafe(32)
         now = self.clock.now()

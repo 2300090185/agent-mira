@@ -260,12 +260,45 @@ async function initHome() {
   });
 }
 
+// ------------------------------------------------------------------------------ sign in with Google
+const GOOGLE_ERRORS = {
+  google_not_configured: "Google sign-in is not set up on this server yet.",
+  google_cancelled: "Google sign-in was cancelled.",
+  invalid_state: "That Google sign-in link was already used or is invalid. Please try again.",
+  expired_state: "The Google sign-in took too long. Please try again.",
+  email_not_verified: "Your Google account email is not verified, so it cannot be used to sign in.",
+  account_conflict: "This email is already linked to a different Google account.",
+  google_unreachable: "Could not reach Google. Check your internet connection and try again.",
+  exchange_failed: "Google did not confirm the sign-in. Please try again.",
+  bad_token: "Google's response could not be verified. Please try again.",
+  google_error: "Google reported an error. Please try again.",
+};
+
+async function initGoogle(errorBox) {
+  const btn = $("#google-btn");
+  if (!btn) return;
+  const code = new URLSearchParams(location.search).get("error");
+  if (code) showError(errorBox, GOOGLE_ERRORS[code] || "Sign-in failed. Please try again.");
+  let enabled = false;
+  try { enabled = (await api("/auth/google/status")).enabled; } catch { /* treat as disabled */ }
+  btn.onclick = () => {
+    if (!enabled) {
+      $("#google-note").innerHTML = `<div class="callout info small">Google sign-in is not set up on this server yet. An administrator must add a Google OAuth client ID (see <span class="mono">docs/GOOGLE_SIGN_IN.md</span>). You can still use email and password.</div>`;
+      return;
+    }
+    btn.disabled = true;
+    $("span", btn).textContent = "Redirecting to Google…";
+    location.href = `/api/auth/google/start?next=${encodeURIComponent(safeNext())}`;
+  };
+}
+
 // ------------------------------------------------------------------------------ sign in
 async function initSignin() {
   if (await currentUser()) { location.replace(safeNext()); return; }
   const next = new URLSearchParams(location.search).get("next");
   if (next) $("#signup-link").href = `/signup?next=${encodeURIComponent(next)}`;
   const form = $("#signin-form");
+  initGoogle($("#form-error"));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = form.email.value.trim(), password = form.password.value;
@@ -298,6 +331,7 @@ async function initSignin() {
 async function initSignup() {
   if (await currentUser()) { location.replace(safeNext()); return; }
   const form = $("#signup-form");
+  initGoogle($("#form-error"));
   form.password.addEventListener("input", () => {
     const v = form.password.value;
     const score = [v.length >= 8, /[A-Za-z]/.test(v) && /\d/.test(v), v.length >= 12, /[^A-Za-z0-9]/.test(v)].filter(Boolean).length;

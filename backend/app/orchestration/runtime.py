@@ -21,6 +21,7 @@ from app.orchestration.task_manager import TaskManager
 from app.persistence.db import Database
 from app.platform.auth import AuthService
 from app.platform.consultations import ConsultationService
+from app.platform.google_oauth import GoogleOAuth
 from app.tools.builtin import build_registry
 from app.tools.gateway import PermissionGateway
 from app.tools.registry import ToolRegistry
@@ -47,6 +48,7 @@ class Runtime:
     dispatcher: Any
     auth: AuthService
     consultations: ConsultationService
+    google: GoogleOAuth
 
 
 def build_runtime(
@@ -84,4 +86,5 @@ def build_runtime(
     return Runtime(db=db, clock=clock, bus=bus, store=store, audit=audit, registry=registry, settings=settings,
                    approvals=approvals, gateway=gateway, recovery=recovery, notifications=notifications,
                    verifier=verifier, trace=trace, tasks=tasks, orchestrator=orchestrator, metrics=metrics,
-                   dispatcher=dispatcher, auth=AuthService(db, clock), consultations=ConsultationService(db, clock))
+                   dispatcher=dispatcher, auth=AuthService(db, clock), consultations=ConsultationService(db, clock),
+                   google=GoogleOAuth(db, clock))

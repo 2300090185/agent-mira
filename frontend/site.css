@@ -202,3 +202,12 @@ button.pv-btn:hover { filter: brightness(1.12); }
   .cta-band { padding: 26px; }
   .site-footer .cols { grid-template-columns: 1fr; }
 }
+
+/* sign in with Google */
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 9px;
+  border: 1px solid #dadce0; background: #fff; color: #3c4043; font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.google-btn:hover { background: #f8f9fa; box-shadow: 0 1px 3px rgba(60,64,67,.25); }
+.google-btn:disabled { opacity: .6; cursor: progress; }
+:root[data-theme="dark"] .google-btn { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+.or-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8rem; }
+.or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }

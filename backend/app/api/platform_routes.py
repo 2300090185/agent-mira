@@ -5,6 +5,7 @@ import os
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.provider import provider_status
@@ -13,7 +14,9 @@ from app.config import APP_VERSION, SCHEMA_VERSION
 from app.core.util import loads
 from app.platform.auth import SESSION_HOURS
 from app.platform.catalog import SERVICES
+from app.platform.auth import AuthError
 from app.platform.consultations import ConsultationCreate, ConsultationError, ConsultationUpdate
+from app.platform.google_oauth import GoogleOAuthError
 
 public_router = APIRouter(prefix="/api")
 
@@ -110,6 +113,43 @@ def me(user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
 def session(request: Request) -> dict[str, Any]:
     """Like /auth/me but returns 200 with user=null when signed out (used by public pages)."""
     return {"user": current_user(request)}
+
+
+# ------------------------------------------------------------------ sign in with Google
+def _signin_error(code: str) -> RedirectResponse:
+    return RedirectResponse(f"/signin?error={code}", status_code=303)
+
+
+@public_router.get("/auth/google/status", tags=["auth"])
+def google_status(request: Request) -> dict[str, Any]:
+    cfg = _rt(request).google.config
+    return {"enabled": cfg is not None, "redirect_uri": cfg.redirect_uri if cfg else None}
+
+
+@public_router.get("/auth/google/start", tags=["auth"], include_in_schema=True)
+def google_start(request: Request, next: str | None = None) -> RedirectResponse:  # noqa: A002 - query name
+    try:
+        return RedirectResponse(_rt(request).google.start(next), status_code=303)
+    except GoogleOAuthError as exc:
+        return _signin_error(exc.code)
+
+
+@public_router.get("/auth/google/callback", tags=["auth"])
+def google_callback(request: Request, code: str | None = None, state: str | None = None,
+                    error: str | None = None) -> RedirectResponse:
+    if error:  # e.g. the person pressed Cancel on Google's screen
+        return _signin_error("google_cancelled" if error == "access_denied" else "google_error")
+    runtime = _rt(request)
+    try:
+        claims, next_path = runtime.google.finish(code, state)
+        user = runtime.auth.login_with_google(sub=str(claims["sub"]), email=claims["email"], full_name=claims.get("name"))
+    except GoogleOAuthError as exc:
+        return _signin_error(exc.code)
+    except AuthError:
+        return _signin_error("account_conflict")
+    response = RedirectResponse(next_path, status_code=303)
+    _start_session(request, response, user)
+    return response
 
 
 @public_router.get("/auth/demo-accounts", tags=["auth"])

@@ -22,6 +22,9 @@ The platform API (everything under `/api` except the public endpoints below) req
 | POST | `/auth/logout` | Revokes the session |
 | GET | `/auth/me` | Current user (`401` if signed out) |
 | GET | `/auth/session` | Current user or `{"user": null}` (public pages) |
+| GET | `/auth/google/status` | `{"enabled": bool}`, true when the Google client ID and secret are configured |
+| GET | `/auth/google/start?next=/app` | Redirects to Google (state + PKCE). Redirects to `/signin?error=google_not_configured` if disabled |
+| GET | `/auth/google/callback` | Google returns here; verifies state and ID token, signs in, redirects to `next` (errors → `/signin?error=<code>`) |
 | GET | `/auth/demo-accounts` | Demo credentials, only to localhost and only when `AIML66_DEMO_MODE` is not `0` |
 
 ## Public website endpoints (no sign-in)

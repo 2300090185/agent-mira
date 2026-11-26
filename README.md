@@ -29,7 +29,7 @@ Interactive features:
 * **Overview:** stat cards and run-outcome segments are clickable and open the matching runs.
 * **Ctrl+K command palette:** pages, pending decisions, scenarios and recent runs. Approve and reject actions ask for confirmation, and a rejection requires a reason.
 
-Accounts use PBKDF2-hashed passwords and HttpOnly session cookies. Roles are `client` (anyone who signs up), `expert` and `admin`. Approval decisions are recorded under the signed-in user's name. Demo accounts and the demo data are described in [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md).
+Accounts use PBKDF2-hashed passwords and HttpOnly session cookies, plus optional **Sign in with Google** (OAuth with PKCE). Google needs a client ID from Google Cloud Console; see [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md). Roles are `client` (anyone who signs up), `expert` and `admin`. Approval decisions are recorded under the signed-in user's name. Demo accounts and the demo data are described in [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md).
 
 > **Important:** the agents run on a **deterministic, rule-based simulated provider** with a local knowledge base. It is *not* a language model. This keeps the demo offline, free, CPU-only and reproducible. All consequential tools are **simulated** (they only write to a local `outbox` table).
 
@@ -101,7 +101,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_frontend.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1
 ```
 
-Equivalent: `python -m pytest` from the repository root. Last verified result: **88 passed** (unit, integration, API system and platform/auth tests, about 35 s).
+Equivalent: `python -m pytest` from the repository root. Last verified result: **100 passed** (unit, integration, API system and platform/auth tests, about 35 s).
 
 ## 9. Load demo scenarios and run the evaluation
 

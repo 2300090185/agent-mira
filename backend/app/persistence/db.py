@@ -223,10 +223,19 @@ CREATE TABLE IF NOT EXISTS consultations (
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_consultations_status ON consultations(status);
+
+-- ---------------------------------------------------------------- platform: Google sign-in (OAuth state, single use)
+CREATE TABLE IF NOT EXISTS oauth_states (
+    state TEXT PRIMARY KEY,
+    code_verifier TEXT NOT NULL,
+    next_path TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 # Columns added after the first release; applied to existing databases on startup.
-MIGRATIONS = [("tasks", "created_by", "TEXT")]
+MIGRATIONS = [("tasks", "created_by", "TEXT"), ("users", "google_sub", "TEXT")]
+POST_MIGRATION = "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;"
 
 
 class Database:
@@ -248,6 +257,7 @@ class Database:
                 cols = {r[1] for r in self._conn.execute(f"PRAGMA table_info({table})").fetchall()}
                 if column not in cols:
                     self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ctype}")
+            self._conn.executescript(POST_MIGRATION)
 
     # ------------------------------------------------------------------ basic access
     def execute(self, sql: str, params: tuple | list = ()) -> int:

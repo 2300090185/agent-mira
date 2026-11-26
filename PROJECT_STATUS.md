@@ -30,6 +30,10 @@ _Last updated: 2026-11-26 (end of implementation session)_
 | Demo seeding (labelled) | Done | `app/demo/seed.py`, `scripts/seed_demo.ps1` |
 | Docs, presentation guide, demo script, viva questions | Done | `docs/`, `PRESENTATION_GUIDE.md`, `DEMO_SCRIPT.md` |
 
+### Sign in with Google
+
+* Google OAuth (PKCE, single-use state, ID-token checks) on /signin and /signup; inactive until `AIML66_GOOGLE_CLIENT_ID/SECRET` are set (docs/GOOGLE_SIGN_IN.md). 12 offline tests. Not yet tried against Google's live servers (needs your OAuth client).
+
 ### Platform update (same day)
 
 * Public website (`/`): home page with services, how it works, platform features, live counts, FAQ and a **Talk to an expert** request form.
