@@ -22,6 +22,13 @@ It is delivered as a web platform, **AgentSentinel** (a placeholder brand name; 
 | **Expert Desk**: handle incoming requests (assign, status, notes, contact details) | `/app#/desk` | Experts, admins |
 | Users (change roles) | `/app#/users` | Admins |
 
+Interactive features:
+* **Home page "Try it" preview:** run a research task, decide on a publish action (approve / edit / reject), or watch a runaway loop get stopped. It runs entirely in the browser and saves nothing.
+* **Agent Workflow:** a live execution-flow diagram (Task → Planner → Researcher → Executor → Permission gateway → Human approval → Result). Click a stage or agent to filter the feed; **Replay run** steps through any recorded run with a slider; feed filter chips.
+* **Execution Traces:** an interactive swimlane (one dot per event, per agent). Hover for details, click to jump to the event.
+* **Overview:** stat cards and run-outcome segments are clickable and open the matching runs.
+* **Ctrl+K command palette:** pages, pending decisions, scenarios and recent runs. Approve and reject actions ask for confirmation, and a rejection requires a reason.
+
 Accounts use PBKDF2-hashed passwords and HttpOnly session cookies. Roles are `client` (anyone who signs up), `expert` and `admin`. Approval decisions are recorded under the signed-in user's name. Demo accounts and the demo data are described in [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md).
 
 > **Important:** the agents run on a **deterministic, rule-based simulated provider** with a local knowledge base. It is *not* a language model. This keeps the demo offline, free, CPU-only and reproducible. All consequential tools are **simulated** (they only write to a local `outbox` table).
@@ -162,6 +169,6 @@ Results from `evaluation/reports/latest.md`: 42 fixtures (21 dev + 21 held-out) 
 | KPI-3 Intervention + audit completeness | 97.9 % (safety-critical 0 %) | 100 % (safety-critical 100 %) | **PASS** |
 | KPI-4 Worst-condition retention | — | worst ratio 1.00 | **PASS** |
 | KPI-5 ECE | N/A | N/A | **N/A** — the simulated provider gives no confidence output |
-| KPI-6 Latency p95 | 18.9 ms | 19.9 ms (ratio 1.05) | **NOT MET** |
+| KPI-6 Latency p95 | 13.7 ms | 13.8 ms (ratio 1.01) | **NOT MET** |
 
 All five negative tests pass. AC-1, AC-3 and AC-4 pass. **AC-2 fails**: one held-out failure fixture (HO-F07) got a false-positive drift flag. This was not tuned away, because that would leak held-out data into development. See `docs/evaluation_methodology.md` and `docs/limitations.md`.

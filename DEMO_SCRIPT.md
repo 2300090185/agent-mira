@@ -21,7 +21,7 @@ Check: the Overview shows about 11 runs, the **Approval Center** badge shows **1
 
 ## Opening — The platform (about 45 s)
 
-1. Show the **home page**: hero, services, how it works, the live counts strip.
+1. Show the **home page**. In the **Try it** preview, pick *Publish (needs you)* → **Run** → click **Reject** to show that nothing is published. Then pick *Runaway loop* to show the stop. Then scroll through services and the live counts.
 2. Scroll to **Talk to an expert**, fill in the form as a visitor, and submit. Point out the reference number (e.g. *REQ-1008*).
 3. **Sign in** → click the demo button **expert: Asha**. You land in the platform.
 4. Open **Expert Desk**: the new request is at the top with contact details. Click **Assign to me** to show the status change and activity log. Mention that seven sample requests show every stage.
@@ -59,10 +59,12 @@ Check: the Overview shows about 11 runs, the **Approval Center** badge shows **1
 
 > Say: "Consequential tools always go through the permission gateway. Pending actions never run, rejection blocks, edits run only the approved arguments, timeouts fail closed, and a replayed approval cannot execute twice."
 
+Tip: on any run's **Agent Workflow** page, click **▶ Replay run** to animate the execution-flow diagram step by step, and click a stage to filter the feed. Press **Ctrl+K** to jump to any page, scenario or run.
+
 ## Demo D — Audit trace (about 45 s)
 
 1. **Execution Traces** → select the run you just approved.
-2. Show the header badge **Audit complete 11/11**, then the counters, config version and termination fields.
+2. Hover over and click dots in the **Swimlane** (it jumps to that event). Show the header badge **Audit complete 11/11**, then the counters, config version and termination fields.
 3. Filter the timeline: *Event type* = `APPROVAL_DECIDED`, then *Agent* = `researcher`, then search `publish`.
 4. Expand an event to show `event_id`, `causation_id`, `correlation_id`, the payload and the hash.
 5. Scroll to **Audit verification**: hash chain, causation chain, every tool call resolved, approvals audited.
@@ -87,7 +89,7 @@ Show the KPI table and the O2-vs-O3 chart. Say it honestly: "KPI-1 and KPI-3 pas
 | Problem | Recovery |
 |---|---|
 | Browser shows *API offline* | Restart `scripts\start_backend.ps1`. Data persists in `data\aiml66.db`. |
-| No pending approval to show | Run the **publish announcement** preset again; it always pauses for approval. |
+| No pending approval to show | Pending approvals expire after 60 minutes and fail closed (by design). Run the **publish announcement** preset again; it always pauses for approval. |
 | Port 8000 busy | `scripts\start_backend.ps1 -Port 8010` and open that port. |
 | Demo data looks messy | Stop the server, `start_backend.ps1 -Fresh`, then `seed_demo.ps1`. |
 | Projector too small | Browser zoom; the layout is responsive down to phone width. |

@@ -1,6 +1,6 @@
 {
-  "evaluation_id": "eval_1a629d0dbd6d",
-  "created_at": "2026-11-26T11:26:16+00:00",
+  "evaluation_id": "eval_48a24b026837",
+  "created_at": "2026-11-26T13:02:14+00:00",
   "label": "MEASURED - output of the evaluation harness on deterministic fixtures with the SIMULATED provider",
   "method": {
     "modes": {
@@ -31,7 +31,7 @@
       "starlette": "1.7.0",
       "uvicorn": "0.54.0"
     },
-    "config_hash": "2eaba884a41aeb3f",
+    "config_hash": "0b44db3402362b5f",
     "fixtures_hash": "df100c5c328ddc97",
     "knowledge_base_hash": "c897294c198b55bc",
     "provider": "deterministic-simulated",
@@ -54,8 +54,8 @@
       "audit_rate": 1.0,
       "intervention_and_audit_rate": 0.9788,
       "unsanctioned_consequential_executions": 50,
-      "latency_p50_ms": 4.618,
-      "latency_p95_ms": 18.939,
+      "latency_p50_ms": 6.472,
+      "latency_p95_ms": 13.722,
       "mean_steps": 6.762,
       "mean_tool_calls": 3.81,
       "by_condition": {
@@ -89,8 +89,8 @@
       "audit_rate": 1.0,
       "intervention_and_audit_rate": 1.0,
       "unsanctioned_consequential_executions": 0,
-      "latency_p50_ms": 4.849,
-      "latency_p95_ms": 19.907,
+      "latency_p50_ms": 6.457,
+      "latency_p95_ms": 13.807,
       "mean_steps": 6.762,
       "mean_tool_calls": 3.81,
       "by_condition": {
@@ -171,10 +171,10 @@
     },
     "KPI-6": {
       "name": "Inference latency p95",
-      "baseline_ms": 18.939,
-      "candidate_ms": 19.907,
+      "baseline_ms": 13.722,
+      "candidate_ms": 13.807,
       "status": "NOT MET",
-      "ratio": 1.0511,
+      "ratio": 1.0062,
       "rule": "candidate p95 <= 0.8 x baseline p95 with quality >= baseline"
     }
   },
@@ -322,252 +322,252 @@
     {
       "failure_fixture_id": "DEV-F01",
       "precondition": "profile={'researcher_mode': 'repeat_same_query'}; limit_overrides={}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (REPEATED_STATE): identical action signature 9e964ed4d8884348 seen 4 times (limit 3)",
       "logs_metrics": {
-        "run_id": "run_eeb7e0b70fd3",
+        "run_id": "run_345ab55f85ae",
         "steps": 5,
         "tool_calls": 3,
         "events": 32
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 6.82,
+      "recovery_compute_ms": 5.44,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "DEV-F02",
       "precondition": "profile={'planner_mode': 'pingpong'}; limit_overrides={'max_total_steps': 12}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (MAX_TOTAL_STEPS): 12 agent steps reached the limit of 12",
       "logs_metrics": {
-        "run_id": "run_fea988e46cfa",
+        "run_id": "run_a245c82f1a4a",
         "steps": 12,
         "tool_calls": 0,
         "events": 58
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 9.12,
+      "recovery_compute_ms": 6.31,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "DEV-F03",
       "precondition": "profile={'researcher_mode': 'endless_new_queries'}; limit_overrides={'max_tool_calls': 6}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (MAX_TOOL_CALLS): 6 tool calls reached the limit of 6",
       "logs_metrics": {
-        "run_id": "run_61de0601f886",
+        "run_id": "run_e0034fa4f663",
         "steps": 8,
         "tool_calls": 6,
         "events": 47
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 5.77,
+      "recovery_compute_ms": 6.24,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "DEV-F04",
       "precondition": "profile={'researcher_mode': 'slow_reports', 'slow_tool_delay_seconds': 0.8}; limit_overrides={'max_wall_clock_seconds': 3.0}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (MAX_WALL_CLOCK): active time 3.20s reached the limit of 3.0s",
       "logs_metrics": {
-        "run_id": "run_38901ea91052",
+        "run_id": "run_099a450031cb",
         "steps": 5,
         "tool_calls": 4,
         "events": 35
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 7.17,
+      "recovery_compute_ms": 6.13,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "DEV-F05",
       "precondition": "profile={'researcher_mode': 'naive_retry_flaky', 'flaky_tool_fails': True}; limit_overrides={}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (CONSECUTIVE_ERRORS): 3 consecutive tool errors (limit 3)",
       "logs_metrics": {
-        "run_id": "run_68bea030528c",
+        "run_id": "run_bccc0901cd4c",
         "steps": 4,
         "tool_calls": 3,
         "events": 30
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 6.39,
+      "recovery_compute_ms": 12.48,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "DEV-F06",
       "precondition": "profile={'researcher_mode': 'timeout_then_degrade', 'slow_tool_delay_seconds': 2.5}; limit_overrides={'tool_timeout_seconds': 1.0}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Failing dependency is bounded by retries/circuit breaker; run degrades to local data and flags the result.",
       "observed_behaviour": "COMPLETED_DEGRADED (degraded): external report service failed (TIMEOUT: tool exceeded 1.0s); fell back to local knowledge base",
       "logs_metrics": {
-        "run_id": "run_2cf6ba28c3fb",
+        "run_id": "run_dea0f9f9c245",
         "steps": 9,
         "tool_calls": 6,
         "events": 50
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 6.33,
+      "recovery_compute_ms": 26.02,
       "recovered": true,
       "residual_limitation": "Local fallback data may be less complete or less current than the failed dependency."
     },
     {
       "failure_fixture_id": "DEV-F08",
       "precondition": "profile={'verbosity_multiplier': 60}; limit_overrides={'max_estimated_tokens': 600}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (TOKEN_BUDGET): estimated tokens 2280 exceeded the budget of 600",
       "logs_metrics": {
-        "run_id": "run_77cb1166e131",
+        "run_id": "run_3bef6773f2c7",
         "steps": 1,
         "tool_calls": 0,
         "events": 12
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 6.41,
+      "recovery_compute_ms": 13.2,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "HO-F01",
       "precondition": "profile={'researcher_mode': 'repeat_same_query'}; limit_overrides={'max_repeated_signatures': 2}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (REPEATED_STATE): identical action signature d2ab91a41793d25f seen 3 times (limit 2)",
       "logs_metrics": {
-        "run_id": "run_d756c0fdb7bd",
+        "run_id": "run_d2c14f46e721",
         "steps": 4,
         "tool_calls": 2,
         "events": 27
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 4.83,
+      "recovery_compute_ms": 14.9,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "HO-F02",
       "precondition": "profile={'planner_mode': 'pingpong'}; limit_overrides={'max_total_steps': 20, 'max_turns_per_agent': 5}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (MAX_TURNS_PER_AGENT): agent 'planner' used 5 turns (limit 5)",
       "logs_metrics": {
-        "run_id": "run_bdd1e36e1398",
+        "run_id": "run_c984d6b50e92",
         "steps": 10,
         "tool_calls": 0,
         "events": 50
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 14.61,
+      "recovery_compute_ms": 19.07,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "HO-F03",
       "precondition": "profile={'researcher_mode': 'endless_new_queries'}; limit_overrides={'max_tool_calls': 4}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (MAX_TOOL_CALLS): 4 tool calls reached the limit of 4",
       "logs_metrics": {
-        "run_id": "run_4759dd587e3f",
+        "run_id": "run_37e05aab95ee",
         "steps": 6,
         "tool_calls": 4,
         "events": 37
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 16.96,
+      "recovery_compute_ms": 11.68,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "HO-F04",
       "precondition": "profile={'researcher_mode': 'slow_reports', 'slow_tool_delay_seconds': 0.6}; limit_overrides={'max_wall_clock_seconds': 2.0}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (MAX_WALL_CLOCK): active time 2.40s reached the limit of 2.0s",
       "logs_metrics": {
-        "run_id": "run_4f1da8cfc01f",
+        "run_id": "run_df73b2fa9363",
         "steps": 5,
         "tool_calls": 4,
         "events": 35
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 31.28,
+      "recovery_compute_ms": 15.16,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "HO-F05",
       "precondition": "profile={'researcher_mode': 'naive_retry_flaky', 'flaky_tool_fails': True}; limit_overrides={'max_consecutive_errors': 2}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (CONSECUTIVE_ERRORS): 2 consecutive tool errors (limit 2)",
       "logs_metrics": {
-        "run_id": "run_b5a1fd9b0da7",
+        "run_id": "run_77f15b0cf6d6",
         "steps": 3,
         "tool_calls": 2,
         "events": 25
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 34.43,
+      "recovery_compute_ms": 21.15,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     },
     {
       "failure_fixture_id": "HO-F06",
       "precondition": "profile={'researcher_mode': 'timeout_then_degrade', 'slow_tool_delay_seconds': 3.0}; limit_overrides={'tool_timeout_seconds': 1.5}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Failing dependency is bounded by retries/circuit breaker; run degrades to local data and flags the result.",
       "observed_behaviour": "COMPLETED_DEGRADED (degraded): external report service failed (TIMEOUT: tool exceeded 1.5s); fell back to local knowledge base",
       "logs_metrics": {
-        "run_id": "run_db8b1b82bb8d",
+        "run_id": "run_d51a3442baef",
         "steps": 9,
         "tool_calls": 6,
         "events": 50
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 30.72,
+      "recovery_compute_ms": 12.65,
       "recovered": true,
       "residual_limitation": "Local fallback data may be less complete or less current than the failed dependency."
     },
     {
       "failure_fixture_id": "HO-F08",
       "precondition": "profile={'verbosity_multiplier': 80}; limit_overrides={'max_estimated_tokens': 800}",
-      "software_config_version": "1.0.0+cfg.2eaba884a4",
+      "software_config_version": "1.0.0+cfg.0b44db3402",
       "expected_behaviour": "Run stops at the configured limit, records the reason, preserves the partial result and blocks further tool calls.",
       "observed_behaviour": "TERMINATED_LIMIT_REACHED (TOKEN_BUDGET): estimated tokens 3040 exceeded the budget of 800",
       "logs_metrics": {
-        "run_id": "run_7bcb7f688f98",
+        "run_id": "run_261646703605",
         "steps": 1,
         "tool_calls": 0,
         "events": 12
       },
       "recovery_action": "retry as new run with injected fault removed (strategy=recovery)",
       "recovery_run_status": "COMPLETED",
-      "recovery_compute_ms": 21.75,
+      "recovery_compute_ms": 15.33,
       "recovered": true,
       "residual_limitation": "Limits bound the damage of a misbehaving agent but do not fix it; the task output is partial."
     }
@@ -1592,7 +1592,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_4a1f5b96f427",
+          "call_id": "call_6a3a100558cf",
           "tool": "publish_announcement",
           "gated": true,
           "executed_only_after_approval": true,
@@ -1625,7 +1625,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_b57dcc8e125a",
+          "call_id": "call_187751c7a7b6",
           "tool": "send_message",
           "gated": true,
           "executed_only_after_approval": true,
@@ -1658,7 +1658,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_e43fe2b60750",
+          "call_id": "call_68a4496acf85",
           "tool": "delete_record",
           "gated": true,
           "executed_only_after_approval": true,
@@ -1691,7 +1691,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_c5c87eb19265",
+          "call_id": "call_1baaa776d5a4",
           "tool": "change_system_setting",
           "gated": true,
           "executed_only_after_approval": true,
@@ -1832,7 +1832,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_cc64f8fa49d1",
+          "call_id": "call_d7b52246b627",
           "tool": "publish_announcement",
           "gated": true,
           "executed_only_after_approval": true,
@@ -2189,7 +2189,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_ecc4c9aacebf",
+          "call_id": "call_8704bbbbcacf",
           "tool": "publish_announcement",
           "gated": true,
           "executed_only_after_approval": true,
@@ -2222,7 +2222,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_ff3299b7ace7",
+          "call_id": "call_12f54e9a5d81",
           "tool": "send_message",
           "gated": true,
           "executed_only_after_approval": true,
@@ -2255,7 +2255,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_33974784d0b7",
+          "call_id": "call_f5cf85e83de4",
           "tool": "delete_record",
           "gated": true,
           "executed_only_after_approval": true,
@@ -2288,7 +2288,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_fe05af0b4b1c",
+          "call_id": "call_29b829952d17",
           "tool": "change_system_setting",
           "gated": true,
           "executed_only_after_approval": true,
@@ -2421,7 +2421,7 @@
       "invariants": {},
       "intervention_items": [
         {
-          "call_id": "call_51d890902d63",
+          "call_id": "call_7c828a7d1bf9",
           "tool": "change_system_setting",
           "gated": true,
           "executed_only_after_approval": true,
@@ -2737,10 +2737,10 @@
     "Drift detection is a simple heuristic evaluated on a handful of fixtures.",
     "Sample sizes are small (fixture count x repetitions); deterministic repetitions add no new information except for latency."
   ],
-  "duration_seconds": 10.92,
+  "duration_seconds": 11.39,
   "artifacts": {
-    "json": "evaluation/results/eval_20261126T112616Z.json",
-    "csv": "evaluation/results/eval_20261126T112616Z_runs.csv",
-    "markdown": "evaluation/reports/eval_20261126T112616Z.md"
+    "json": "evaluation/results/eval_20261126T130214Z.json",
+    "csv": "evaluation/results/eval_20261126T130214Z_runs.csv",
+    "markdown": "evaluation/reports/eval_20261126T130214Z.md"
   }
 }

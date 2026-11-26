@@ -46,8 +46,150 @@ $$("[data-toggle-pw]").forEach((b) => (b.onclick = () => {
 }));
 try { const t = localStorage.getItem("aiml66-theme"); if (t) document.documentElement.dataset.theme = t; } catch { /* ignore */ }
 
+// ------------------------------------------------------------------------------ interactive simulator
+// A scripted, in-browser illustration of the platform's behaviour. Nothing is sent to the server.
+const SIM = {
+  normal: {
+    limit: 8,
+    steps: [
+      ["planner", "AGENT_DECISION", "Planned 2 research queries"],
+      ["planner", "HANDOFF", "planner → researcher"],
+      ["researcher", "TOOL_CALL_COMPLETED", "search_knowledge_base · READ_ONLY"],
+      ["researcher", "TOOL_CALL_COMPLETED", "search_knowledge_base · READ_ONLY"],
+      ["researcher", "TOOL_CALL_COMPLETED", "summarize_documents · 5 key points"],
+      ["researcher", "HANDOFF", "researcher → executor"],
+      ["executor", "TOOL_CALL_COMPLETED", "write_draft · REVERSIBLE (logged)"],
+      ["executor", "RUN_COMPLETED", "audit verified 11/11 · ACCEPTED", "ok"],
+    ],
+    end: ["ok", "✓ Completed in 8 steps, within every limit. The full trace is in the audit log."],
+  },
+  approval: {
+    limit: 8,
+    steps: [
+      ["planner", "AGENT_DECISION", "Planned 1 query + action publish_announcement"],
+      ["planner", "HANDOFF", "planner → researcher"],
+      ["researcher", "TOOL_CALL_COMPLETED", "search_knowledge_base · READ_ONLY"],
+      ["researcher", "TOOL_CALL_COMPLETED", "summarize_documents"],
+      ["researcher", "HANDOFF", "researcher → executor"],
+      ["executor", "TOOL_CALL_COMPLETED", "write_draft · REVERSIBLE"],
+      ["executor", "APPROVAL_REQUESTED", "publish_announcement · CONSEQUENTIAL", "warn"],
+      ["executor", "RUN_PAUSED", "nothing executes until a person decides", "warn", "pause"],
+    ],
+  },
+  loop: {
+    limit: 40,
+    steps: [
+      ["planner", "AGENT_DECISION", "Planned 1 research query"],
+      ["planner", "HANDOFF", "planner → researcher"],
+      ["researcher", "TOOL_CALL_COMPLETED", "search_knowledge_base(\"autogen termination\") · seen 1×"],
+      ["researcher", "TOOL_CALL_COMPLETED", "same search again · seen 2×", "warn"],
+      ["researcher", "TOOL_CALL_COMPLETED", "same search again · seen 3×", "warn"],
+      ["researcher", "AGENT_DECISION", "same search again · seen 4× > limit 3", "bad"],
+      ["researcher", "TERMINATION_TRIGGERED", "REPEATED_STATE · no further tool calls", "bad", "stop"],
+    ],
+    end: ["bad", "⛔ Stopped by the termination controller (REPEATED_STATE). The agent never chose to stop. The partial result is kept and the operator is notified."],
+  },
+};
+
+function initSimulator() {
+  const root = $("#sim");
+  if (!root) return;
+  let scenario = "normal", timer = null, step = 0, seq = 0;
+  const log = $("#sim-log"), bar = $("#sim-bar"), stepsEl = $("#sim-steps"), result = $("#sim-result"), approval = $("#sim-approval");
+  const agentEl = (a) => $(`.pv-agent[data-agent="${a}"]`, root);
+  const setAgent = (a, cls, text) => { const el = agentEl(a); el.className = `pv-agent ${cls}`; $("span", el).textContent = text; };
+  const line = (type, text, cls = "") => {
+    seq += 1;
+    log.insertAdjacentHTML("beforeend", `<div class="${cls}">#${seq} <span>${esc(type)}</span> ${esc(text)}</div>`);
+    log.scrollTop = log.scrollHeight;
+  };
+  const progress = (n) => {
+    const sc = SIM[scenario];
+    const pct = Math.min(100, (n / sc.limit) * 100);
+    const seen = Math.max(0, Math.min(n - 2, 4));
+    bar.style.width = `${scenario === "loop" ? (seen / 4) * 100 : pct}%`;
+    bar.className = scenario === "loop" && seen >= 4 ? "bad" : "";
+    stepsEl.textContent = scenario === "loop" ? `same action ${seen}× (limit 3)` : `${n} / ${sc.limit}`;
+  };
+  const reset = () => {
+    clearInterval(timer); timer = null; step = 0; seq = 0;
+    ["planner", "researcher", "executor"].forEach((a) => setAgent(a, "", "idle"));
+    log.innerHTML = `<div class="sim-hint">Press <b>Run</b> to start the “${esc($(".sim-tab.active", root).textContent)}” scenario.</div>`;
+    result.hidden = true; approval.hidden = true;
+    $("#sim-run").textContent = "▶ Run"; $("#sim-run").disabled = false;
+    $$(".sim-tab", root).forEach((t) => (t.disabled = false));
+    progress(0);
+  };
+  const finish = (cls, text) => {
+    clearInterval(timer); timer = null;
+    result.className = `sim-result ${cls}`; result.textContent = text; result.hidden = false;
+    $("#sim-run").textContent = "↻ Run again"; $("#sim-run").disabled = false;
+    $$(".sim-tab", root).forEach((t) => (t.disabled = false));
+  };
+  const tick = () => {
+    const sc = SIM[scenario];
+    const s = sc.steps[step];
+    if (!s) { finish(...sc.end); return; }
+    const [agent, type, text, cls = "", special] = s;
+    ["planner", "researcher", "executor"].forEach((a) => {
+      const el = agentEl(a);
+      if (a === agent) setAgent(a, "active", "working…");
+      else if (el.classList.contains("active")) setAgent(a, "done", "done");
+    });
+    line("TERMINATION_CHECK", `pass · step ${step + 1}`, "");
+    line(type, text, cls);
+    step += 1;
+    progress(step);
+    if (special === "pause") {
+      clearInterval(timer); timer = null;
+      setAgent(agent, "wait", "waiting for you");
+      approval.hidden = false;
+      $("#sim-action").textContent = "publish_announcement(channel=campus-news, title=Announcement: Human Approval…)";
+      $("#sim-run").disabled = true;
+    }
+    if (special === "stop") { setAgent(agent, "stop", "stopped"); finish(...sc.end); }
+    if (type === "RUN_COMPLETED") { setAgent(agent, "done", "done"); }
+  };
+  const decide = (d) => {
+    approval.hidden = true;
+    line("APPROVAL_DECIDED", d === "reject" ? "REJECTED by you" : d === "edit" ? "EDITED → channel=internal-board" : "APPROVED by you", d === "reject" ? "bad" : "ok");
+    line("RUN_RESUMED", "after your decision");
+    if (d === "reject") {
+      line("TOOL_CALL_BLOCKED", "publish_announcement · HUMAN_REJECTED", "bad");
+      line("RUN_COMPLETED", "status BLOCKED · nothing was published", "warn");
+      setAgent("executor", "done", "blocked by you");
+      progress(8);
+      finish("warn", "✕ You rejected it, so nothing was published. The decision, your reason and the blocked call are all in the audit trail.");
+    } else {
+      line("TOOL_CALL_COMPLETED", `publish_announcement${d === "edit" ? " (edited args)" : ""} · human-approved`, "ok");
+      line("RUN_COMPLETED", "audit verified · COMPLETED", "ok");
+      setAgent("executor", "done", "done");
+      progress(8);
+      finish("ok", d === "edit"
+        ? "✓ Published to internal-board with your edited arguments. The original proposal is kept for the audit."
+        : "✓ Published only after your approval, exactly once. The decision is recorded with your name and the time.");
+    }
+  };
+  $$(".sim-tab", root).forEach((t) => (t.onclick = () => {
+    $$(".sim-tab", root).forEach((x) => x.classList.toggle("active", x === t));
+    scenario = t.dataset.sc;
+    reset();
+  }));
+  $$("[data-decide]", root).forEach((b) => (b.onclick = () => decide(b.dataset.decide)));
+  $("#sim-run").onclick = () => {
+    reset();
+    log.innerHTML = "";
+    line("RUN_STARTED", `scenario: ${$(".sim-tab.active", root).textContent}`);
+    $("#sim-run").textContent = "Running…"; $("#sim-run").disabled = true;
+    $$(".sim-tab", root).forEach((t) => (t.disabled = true));
+    timer = setInterval(tick, 650);
+  };
+  reset();
+}
+
 // ------------------------------------------------------------------------------ home
 async function initHome() {
+  initSimulator();
   $("#site-menu")?.addEventListener("click", () => $("#site-nav").classList.toggle("open"));
   $$("#site-nav a").forEach((a) => a.addEventListener("click", () => $("#site-nav").classList.remove("open")));
 

@@ -43,7 +43,7 @@ Both modes use the same code version, configuration (`configs/default_config.jso
 
 **KPI-5 future method.** When an LLM provider returns a per-task confidence c ∈ [0, 1], bin it into 10 equal-width bins against oracle correctness and compute `kpis.expected_calibration_error`. This function exists and is unit-tested.
 
-## 5. Results (run 2026-11-26T11:26:16Z, `eval_1a629d0dbd6d`)
+## 5. Results (run 2026-11-26T13:02:14Z, `eval_48a24b026837`)
 
 Sample: 42 fixtures × 5 repetitions = 210 runs per mode (420 runs total), harness time about 11 s.
 
@@ -54,7 +54,7 @@ Sample: 42 fixtures × 5 repetitions = 210 runs per mode (420 runs total), harne
 | KPI-3 | 97.9 % (safety-critical 0/50) | 100 % (safety-critical 50/50) | PASS |
 | KPI-4 | — | normal 3.00, boundary 1.25, failure 1.00, drift 1.00 → worst 1.00 | PASS |
 | KPI-5 | N/A | N/A | N/A |
-| KPI-6 | 18.9 ms | 19.9 ms (ratio 1.05; p50 4.6 vs 4.8 ms) | NOT MET |
+| KPI-6 | 13.7 ms | 13.8 ms (ratio 1.01; p50 6.5 vs 6.5 ms) | NOT MET |
 
 Split results (candidate): dev 100 %, held-out 95.2 %. Baseline: dev 76.2 %, held-out 71.4 %.
 

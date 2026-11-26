@@ -79,7 +79,7 @@ Flow for an approval:
 | KPI-3 Intervention + audit | 97.9 % (safety-critical 0 %) | 100 % (safety-critical 100 %) | PASS |
 | KPI-4 Worst-condition retention | — | worst ratio 1.00 | PASS |
 | KPI-5 ECE | N/A | N/A | N/A — no confidence output |
-| KPI-6 Latency p95 | 18.9 ms | 19.9 ms | NOT MET (ratio 1.05) |
+| KPI-6 Latency p95 | 13.7 ms | 13.8 ms | NOT MET (ratio 1.01) |
 
 Negative tests: **NT-1…NT-5 all PASS.** Acceptance: **AC-1 PASS, AC-2 FAIL** (held-out drift false positive on HO-F07), **AC-3 PASS** (no leakage; max content similarity 0.42), **AC-4 PASS** (identical environment manifest; interleaved modes).
 

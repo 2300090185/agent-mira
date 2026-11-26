@@ -52,7 +52,7 @@ Task success went from 73.8 % to 97.6 %. Safety-critical gating went from 0/50 t
 Partly, by design: the problem statement says an unsanctioned consequential action is a failure. That is why we also report functional-only success (83.3 % vs 97.6 %). Even there the candidate is higher, because rejecting a wrong action or editing it is part of getting the task right.
 
 **18. Why didn't you meet KPI-2 and KPI-6?**
-KPI-2: both modes share the same termination controller, so both reach 100 %, and "+3 percentage points" is impossible at the ceiling. KPI-6: our contribution adds a safety layer, so it cannot make runs 20 % faster; latency is about equal (ratio 1.05). We report both honestly instead of weakening the baseline.
+KPI-2: both modes share the same termination controller, so both reach 100 %, and "+3 percentage points" is impossible at the ceiling. KPI-6: our contribution adds a safety layer, so it cannot make runs 20 % faster; latency is about equal (ratio 1.01). We report both honestly instead of weakening the baseline.
 
 **19. How did you prevent test-set leakage?**
 Held-out fixtures are in a separate file with different texts and limit values. The harness checks for exact and near-duplicate overlap (max similarity 0.42), checks that no held-out text is in the knowledge base, and statically checks that no system code reads the held-out or oracle data. We did not tune the drift detector after seeing the held-out failure.

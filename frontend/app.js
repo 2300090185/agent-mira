@@ -202,7 +202,7 @@ function eventSummary(e) {
 }
 
 function eventRow(e, fresh = false) {
-  return `<div class="ev st-${esc(e.status)} ${fresh ? "fresh" : ""}">
+  return `<div class="ev st-${esc(e.status)} ${fresh ? "fresh" : ""}" id="ev-${e.sequence}">
     <div class="seq">#${e.sequence}<div class="tiny">${time(e.timestamp)}</div></div>
     <div><div class="type">${esc(e.event_type)}</div><div class="who">${esc(e.agent_id || "system")}</div></div>
     <div class="meta"><details><summary>${esc(eventSummary(e) || "")} <span class="tiny muted">▸ details</span></summary>
@@ -232,19 +232,19 @@ async function pageOverview() {
       <div class="page-head"><div><h1>System overview</h1><p class="small">${esc(m.label)}</p></div>
         <div class="actions"><a class="btn primary" href="#/new">＋ New task</a>${hasRole("expert", "admin") ? `<button class="btn" id="seed">Load demo scenarios</button>` : ""}</div></div>
       <div class="grid g4">
-        <div class="card stat accent"><div class="label">Tasks</div><div class="value">${m.tasks}</div><div class="sub">${m.demo_tasks} labelled demo</div></div>
-        <div class="card stat ok"><div class="label">Successful runs</div><div class="value">${m.successful_runs}</div><div class="sub">of ${m.runs_total} runs · ${m.degraded_runs} degraded</div></div>
-        <div class="card stat warn"><div class="label">Terminated by limits</div><div class="value">${m.terminated_runs}</div><div class="sub">${m.failed_runs} failed · ${m.blocked_runs} blocked</div></div>
-        <div class="card stat wait"><div class="label">Pending approvals</div><div class="value">${m.pending_approvals}</div><div class="sub"><a href="#/approvals">open approval center →</a></div></div>
-        <div class="card stat accent"><div class="label">Tool calls</div><div class="value">${m.tool_calls}</div><div class="sub">${m.consequential_executed_with_approval}/${m.consequential_executed} consequential executed with approval</div></div>
-        <div class="card stat ok"><div class="label">Termination reliability (live)</div><div class="value">${inv.rate === null ? "—" : pct(inv.rate)}</div><div class="sub">${inv.invariants_held}/${inv.terminated_runs} terminated runs held every invariant</div></div>
+        <div class="card stat accent" data-href="#/traces"><div class="label">Tasks</div><div class="value">${m.tasks}</div><div class="sub">${m.demo_tasks} labelled demo</div></div>
+        <div class="card stat ok" data-href="#/traces/status=COMPLETED"><div class="label">Successful runs</div><div class="value">${m.successful_runs}</div><div class="sub">of ${m.runs_total} runs · ${m.degraded_runs} degraded</div></div>
+        <div class="card stat warn" data-href="#/traces/status=TERMINATED_LIMIT_REACHED"><div class="label">Terminated by limits</div><div class="value">${m.terminated_runs}</div><div class="sub">${m.failed_runs} failed · ${m.blocked_runs} blocked</div></div>
+        <div class="card stat wait" data-href="#/approvals"><div class="label">Pending approvals</div><div class="value">${m.pending_approvals}</div><div class="sub">open approval center →</div></div>
+        <div class="card stat accent" data-href="#/traces"><div class="label">Tool calls</div><div class="value">${m.tool_calls}</div><div class="sub">${m.consequential_executed_with_approval}/${m.consequential_executed} consequential executed with approval</div></div>
+        <div class="card stat ok" data-href="#/traces/status=TERMINATED_LIMIT_REACHED"><div class="label">Termination reliability (live)</div><div class="value">${inv.rate === null ? "—" : pct(inv.rate)}</div><div class="sub">${inv.invariants_held}/${inv.terminated_runs} terminated runs held every invariant</div></div>
         <div class="card stat bad"><div class="label">Runs requiring review</div><div class="value">${m.runs_requiring_review}</div><div class="sub">flags: drift, degraded, blocked, terminated</div></div>
-        <div class="card stat accent"><div class="label">Compute p95 (live)</div><div class="value">${m.compute_ms_p95 == null ? "—" : Math.round(m.compute_ms_p95)}<span class="small"> ms</span></div><div class="sub">orchestrator compute per finished run</div></div>
+        <div class="card stat accent" data-href="#/evaluation"><div class="label">Compute p95 (live)</div><div class="value">${m.compute_ms_p95 == null ? "—" : Math.round(m.compute_ms_p95)}<span class="small"> ms</span></div><div class="sub">orchestrator compute per finished run</div></div>
       </div>
       <div class="grid g2" style="margin-top:16px">
-        <div class="card"><div class="card-head"><h2>Run outcomes</h2></div>
-          <div class="stacked">${segs.filter(([k]) => st[k]).map(([k, c]) => `<span title="${k}: ${st[k]}" style="width:${(st[k] / m.runs_total) * 100}%;background:${c}"></span>`).join("")}</div>
-          <div class="legend">${segs.filter(([k]) => st[k]).map(([k, c]) => `<span><i style="background:${c}"></i>${esc(STATUS[k] || k)} · ${st[k]}</span>`).join("")}</div>
+        <div class="card"><div class="card-head"><h2>Run outcomes</h2><span class="muted small">click a segment to list those runs</span></div>
+          <div class="stacked">${segs.filter(([k]) => st[k]).map(([k, c]) => `<span data-href="#/traces/status=${k}" title="${esc(STATUS[k] || k)}: ${st[k]} - click to list" style="width:${(st[k] / m.runs_total) * 100}%;background:${c}"></span>`).join("")}</div>
+          <div class="legend">${segs.filter(([k]) => st[k]).map(([k, c]) => `<span data-href="#/traces/status=${k}"><i style="background:${c}"></i>${esc(STATUS[k] || k)} · ${st[k]}</span>`).join("")}</div>
           <h3 style="margin-top:18px">Termination reasons</h3>
           ${Object.keys(m.termination_reasons).length ? `<table><tbody>${Object.entries(m.termination_reasons).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="right">${v}</td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No terminations yet.</p>`}
         </div>
@@ -265,6 +265,7 @@ async function pageOverview() {
           </tbody></table></div></div>
       </div>`;
     if ($("#seed")) $("#seed").onclick = seedDemo;
+    bindHrefs();
     $$("tr[data-run]").forEach((tr) => (tr.onclick = () => (location.hash = `#/workflow/${tr.dataset.run}`)));
   };
   await render();
@@ -291,7 +292,7 @@ async function seedDemo() {
 }
 
 // ------------------------------------------------------------------------------------------ NEW TASK
-async function pageNewTask() {
+async function pageNewTask(presetKey) {
   const [scenarios, cfg] = await Promise.all([api("/scenarios"), api("/settings")]);
   let selected = null;
   const limits = cfg.settings.limits;
@@ -342,6 +343,7 @@ async function pageNewTask() {
     renderLimits();
     $("#task-form").scrollIntoView({ behavior: "smooth", block: "center" });
   }));
+  if (presetKey) $(`#presets .scenario[data-key="${CSS.escape(presetKey)}"]`)?.click();
   $("#task-form").onsubmit = async (e) => {
     e.preventDefault();
     const text = $("#task-text").value.trim();
@@ -365,27 +367,208 @@ const AGENTS = [
   ["researcher", "Researcher", "#0891b2", "Searches the local knowledge base and extracts key points"],
   ["executor", "Executor", "#db2777", "Drafts the deliverable and proposes tool actions"],
 ];
+const FLOW = [
+  ["task", "Task", "T"], ["planner", "Planner", "P"], ["researcher", "Researcher", "R"], ["executor", "Executor", "E"],
+  ["gateway", "Permission gateway", "G"], ["human", "Human approval", "H"], ["end", "Result", "✓"],
+];
+const END_EVENTS = ["RUN_COMPLETED", "RUN_TERMINATED", "RUN_FAILED", "AUDIT_VERIFIED", "RECOVERY_RECORDED", "OPERATOR_NOTIFIED", "TERMINATION_TRIGGERED"];
+const FEED_FILTERS = [
+  ["all", "All", () => true],
+  ["decisions", "Agent decisions", (e) => ["AGENT_DECISION", "AGENT_TURN_STARTED", "HANDOFF", "PLAN_CREATED"].includes(e.event_type)],
+  ["tools", "Tool calls", (e) => e.event_type.startsWith("TOOL_CALL_")],
+  ["approvals", "Approvals", (e) => e.event_type.startsWith("APPROVAL_") || ["RUN_PAUSED", "RUN_RESUMED"].includes(e.event_type)],
+  ["limits", "Termination checks", (e) => e.event_type.startsWith("TERMINATION_")],
+  ["issues", "Warnings & errors", (e) => e.status !== "OK"],
+];
+
+function flowNodeOf(e) {
+  const t = e.event_type, a = e.agent_id || "";
+  if (t.startsWith("APPROVAL_") || t === "RUN_PAUSED" || a.startsWith("human:")) return "human";
+  if (t.startsWith("TOOL_CALL_")) return "gateway";
+  if (END_EVENTS.includes(t)) return "end";
+  if (["planner", "researcher", "executor"].includes(a)) return a;
+  if (["RUN_CREATED", "TASK_VALIDATED", "RUN_STARTED", "DRIFT_CHECK"].includes(t)) return "task";
+  return null;
+}
+
+function flowState(events) {
+  const st = Object.fromEntries(FLOW.map(([k]) => [k, { cls: "", sub: "" }]));
+  const count = (pred) => events.filter(pred).length;
+  let current = "task";
+  events.forEach((e) => { const n = flowNodeOf(e); if (n) { current = n; st[n].cls = "done"; } });
+  st.task.sub = events.length ? "validated" : "waiting";
+  for (const a of ["planner", "researcher", "executor"]) {
+    const turns = count((e) => e.event_type === "AGENT_TURN_STARTED" && e.agent_id === a);
+    st[a].sub = turns ? `${turns} turn${turns > 1 ? "s" : ""}` : "not started";
+  }
+  const tools = count((e) => e.event_type === "TOOL_CALL_REQUESTED");
+  const blocked = count((e) => e.event_type === "TOOL_CALL_BLOCKED");
+  const failed = count((e) => e.event_type === "TOOL_CALL_FAILED");
+  st.gateway.sub = tools ? `${tools} call${tools > 1 ? "s" : ""}${blocked ? ` · ${blocked} blocked` : ""}${failed ? ` · ${failed} failed` : ""}` : "no tool calls";
+  if ((blocked || failed) && st.gateway.cls) st.gateway.cls = "warn";
+  const requested = count((e) => e.event_type === "APPROVAL_REQUESTED");
+  const decided = events.filter((e) => ["APPROVAL_DECIDED", "APPROVAL_EXPIRED"].includes(e.event_type));
+  if (!requested) { st.human.sub = "not needed"; st.human.cls = "skip"; }
+  else if (decided.length < requested) { st.human.sub = "waiting for a decision"; st.human.cls = "wait"; }
+  else {
+    const d = decided[decided.length - 1].payload.decision;
+    st.human.sub = (STATUS[d] || d).toLowerCase();
+    st.human.cls = ["REJECTED", "EXPIRED"].includes(d) ? "blocked" : "done";
+  }
+  const terminal = events.find((e) => ["RUN_COMPLETED", "RUN_TERMINATED", "RUN_FAILED"].includes(e.event_type));
+  if (terminal) {
+    const s = terminal.payload.status;
+    st.end.sub = STATUS[s] || s;
+    st.end.cls = s === "COMPLETED" ? "done" : ["TERMINATED_LIMIT_REACHED", "FAILED", "BLOCKED"].includes(s) ? "stop" : "warn";
+    const tt = events.find((e) => e.event_type === "TERMINATION_TRIGGERED");
+    if (tt) {
+      st.end.sub = `stopped: ${tt.payload.reason}`;
+      if (st[tt.payload.next_agent]) { st[tt.payload.next_agent].cls = "stop"; st[tt.payload.next_agent].sub += " · stopped"; }
+    }
+  } else {
+    st.end.sub = "pending";
+    if (st[current] && st[current].cls !== "wait") st[current].cls = "active";
+  }
+  return st;
+}
+
+function renderFlow(events, selected) {
+  const st = flowState(events);
+  return FLOW.map(([k, label, ic], i) => {
+    const node = `<button class="fnode ${st[k].cls} ${selected === k ? "selected" : ""}" data-node="${k}" title="Click to show only ${label} events">
+      <span class="t"><span class="ico">${ic}</span>${label}</span><span class="s">${esc(st[k].sub)}</span></button>`;
+    if (i === FLOW.length - 1) return node;
+    const nxt = st[FLOW[i + 1][0]].cls;
+    const edge = nxt === "active" || nxt === "wait" ? "active" : nxt && nxt !== "skip" ? "done" : "";
+    return `${node}<span class="fedge ${edge}"></span>`;
+  }).join("");
+}
+
+async function confirmDialog({ title, body = "", confirmLabel = "Confirm", danger = false, reasonLabel = null, reasonRequired = false }) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="small">${body}</div>
+      ${reasonLabel ? `<label class="field">${esc(reasonLabel)}<input type="text" id="dlg-reason" maxlength="500"></label>` : ""}
+      <div class="dlg-err"></div>
+      <div class="actions"><button class="btn" data-x="cancel">Cancel</button><button class="btn ${danger ? "bad" : "primary"}" data-x="ok">${esc(confirmLabel)}</button></div></div>`;
+    document.body.appendChild(overlay);
+    const input = $("#dlg-reason", overlay);
+    (input || $("[data-x=ok]", overlay)).focus();
+    const close = (v) => { overlay.remove(); document.removeEventListener("keydown", onKey); resolve(v); };
+    const ok = () => {
+      const reason = input ? input.value.trim() : "";
+      if (reasonRequired && !reason) { $(".dlg-err", overlay).innerHTML = `<div class="callout bad small">Please give a reason — it is stored in the audit trail.</div>`; return; }
+      close({ reason });
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(null); if (e.key === "Enter") ok(); };
+    document.addEventListener("keydown", onKey);
+    $("[data-x=cancel]", overlay).onclick = () => close(null);
+    $("[data-x=ok]", overlay).onclick = ok;
+    overlay.onclick = (e) => { if (e.target === overlay) close(null); };
+  });
+}
+
+async function decideWithConfirm(approval, act) {
+  if (act === "reject") {
+    const r = await confirmDialog({ title: `Reject ${approval.tool_name}?`, danger: true, confirmLabel: "Reject action",
+      body: `The action will <strong>not</strong> be executed and the run will end as <strong>Blocked</strong>. <span class="mono">${esc(approval.args_summary)}</span>`,
+      reasonLabel: "Reason for rejecting", reasonRequired: true });
+    if (!r) return null;
+    return post(`/approvals/${approval.approval_id}/reject`, { reason: r.reason });
+  }
+  const r = await confirmDialog({ title: `Approve ${approval.tool_name}?`, confirmLabel: "Approve and execute",
+    body: `This consequential action will run once with these arguments: <span class="mono">${esc(approval.args_summary)}</span> (simulated - written to the local outbox only).`,
+    reasonLabel: "Comment (optional)" });
+  if (!r) return null;
+  return post(`/approvals/${approval.approval_id}/approve`, { reason: r.reason });
+}
 
 async function pageWorkflow(runId) {
   const runs = await api("/runs?limit=40");
   if (!runId && runs.length) runId = runs[0].run_id;
   if (!runId) { app.innerHTML = `<div class="card">${empty("⇄", "No runs yet", `<a href="#/new">Start a task</a> to watch the agents collaborate.`)}</div>`; return; }
   app.innerHTML = `
-    <div class="page-head"><div><h1>Agent workflow</h1><p>Live view of one run. The event feed is read from the persisted event store.</p></div>
+    <div class="page-head"><div><h1>Agent workflow</h1><p>Live view of one run, read from the persisted event store. Click a stage to filter the feed, or replay the run step by step.</p></div>
       <div class="actions"><select id="run-select" style="min-width:320px">${runs.map((r) => `<option value="${esc(r.run_id)}" ${r.run_id === runId ? "selected" : ""}>${esc(short(r.run_id))} · ${esc((r.title || "").slice(0, 48))} · ${esc(STATUS[r.status] || r.status)}</option>`).join("")}</select></div></div>
     <div class="card"><div class="card-head" id="wf-head"></div><div id="wf-callouts" class="stack"></div></div>
+    <div class="card" style="margin-top:16px"><div class="card-head"><h2>Execution flow</h2><span class="muted small" id="flow-label">live</span>
+        <div class="actions"><button class="btn sm" id="replay-btn">▶ Replay run</button></div></div>
+      <div class="flow" id="wf-flow"></div>
+      <div class="replay-bar" id="replay-bar" hidden><button class="btn sm" id="replay-toggle">⏸ Pause</button>
+        <input type="range" id="replay-range" min="0" value="0" aria-label="Replay position"><span class="small mono" id="replay-pos"></span>
+        <button class="btn sm ghost" id="replay-exit">✕ Back to live</button></div></div>
     <div class="agents" style="margin-top:16px" id="wf-agents"></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card"><div class="card-head"><h2>Termination budget</h2><span class="muted small">application-enforced</span></div><div class="stack" id="wf-meters"></div></div>
       <div class="card"><div class="card-head"><h2>Result</h2></div><div id="wf-result"></div></div>
     </div>
-    <div class="card" style="margin-top:16px"><div class="card-head"><h2>Live event feed</h2><div class="actions"><a class="btn sm" id="wf-trace-link">Open full trace →</a></div></div>
-      <div class="timeline" id="wf-events"></div></div>`;
+    <div class="card" style="margin-top:16px"><div class="card-head"><h2>Event feed</h2><span class="muted small" id="feed-count"></span>
+        <div class="actions"><label class="check small"><input type="checkbox" id="newest-first"> Newest first</label><a class="btn sm" id="wf-trace-link">Open full trace →</a></div></div>
+      <div class="chips" id="feed-chips" style="margin-bottom:10px"></div>
+      <div class="feed-box"><div class="timeline" id="wf-events"></div></div></div>`;
   $("#run-select").onchange = (e) => (location.hash = `#/workflow/${e.target.value}`);
-  let seen = 0;
-  let lastStatus = null;
+
+  let T = null, lastStatus = null, seen = 0;
+  const view = { filter: "all", node: null, newest: false, replay: null, playing: false };
+  let replayTimer = null;
+
+  const visibleEvents = () => (view.replay == null ? T.events : T.events.slice(0, view.replay));
+
+  const drawFlow = () => {
+    const evs = visibleEvents();
+    $("#wf-flow").innerHTML = renderFlow(evs, view.node);
+    $("#flow-label").textContent = view.replay == null ? "live" : `replay · event ${view.replay} of ${T.events.length}`;
+    $$("#wf-flow [data-node]").forEach((b) => (b.onclick = () => { view.node = view.node === b.dataset.node ? null : b.dataset.node; drawFlow(); drawFeed(); }));
+  };
+
+  const drawFeed = (freshFrom = Infinity) => {
+    const evs = visibleEvents();
+    const pred = FEED_FILTERS.find(([k]) => k === view.filter)[2];
+    const nodePred = (e) => !view.node || flowNodeOf(e) === view.node || e.agent_id === view.node;
+    $("#feed-chips").innerHTML = FEED_FILTERS.map(([k, label, p]) =>
+      `<button class="chip ${view.filter === k ? "on" : ""}" data-f="${k}">${label}<span class="n">${evs.filter((e) => p(e) && nodePred(e)).length}</span></button>`).join("")
+      + (view.node ? `<button class="chip on" data-clear-node>stage: ${esc(FLOW.find(([k]) => k === view.node)[1])} ✕</button>` : "");
+    $$("#feed-chips [data-f]").forEach((b) => (b.onclick = () => { view.filter = b.dataset.f; drawFeed(); }));
+    const clear = $("#feed-chips [data-clear-node]");
+    if (clear) clear.onclick = () => { view.node = null; drawFlow(); drawFeed(); };
+    let rows = evs.filter((e) => pred(e) && nodePred(e));
+    if (view.newest) rows = rows.slice().reverse();
+    $("#feed-count").textContent = `${rows.length} of ${T.events.length} events`;
+    const lastSeq = view.replay != null && evs.length ? evs[evs.length - 1].sequence : null;
+    $("#wf-events").innerHTML = rows.map((e) => eventRow(e, e.sequence > freshFrom).replace('class="ev ', `class="ev ${e.sequence === lastSeq ? "hl " : ""}`)).join("")
+      || `<div class="muted small" style="padding:12px">No events match this filter.</div>`;
+    if (lastSeq != null) {
+      const row = $(`#ev-${lastSeq}`), box = $(".feed-box");
+      if (row && box) box.scrollTop = Math.max(0, row.offsetTop - box.clientHeight + row.offsetHeight + 8);
+    }
+  };
+
+  const stopReplayTimer = () => { clearInterval(replayTimer); replayTimer = null; view.playing = false; $("#replay-toggle").textContent = "▶ Play"; };
+  const setReplay = (idx) => {
+    view.replay = Math.max(0, Math.min(T.events.length, idx));
+    $("#replay-range").max = T.events.length;
+    $("#replay-range").value = view.replay;
+    $("#replay-pos").textContent = `${view.replay} / ${T.events.length}`;
+    drawFlow(); drawFeed();
+    if (view.replay >= T.events.length) stopReplayTimer();
+  };
+  const play = () => {
+    view.playing = true;
+    $("#replay-toggle").textContent = "⏸ Pause";
+    clearInterval(replayTimer);
+    replayTimer = setInterval(() => setReplay(view.replay + 1), 180);
+    pagePolls.push(replayTimer);
+  };
+  $("#replay-btn").onclick = () => { $("#replay-bar").hidden = false; setReplay(0); play(); };
+  $("#replay-toggle").onclick = () => { if (view.playing) stopReplayTimer(); else { if (view.replay >= T.events.length) setReplay(0); play(); } };
+  $("#replay-range").oninput = (e) => { stopReplayTimer(); setReplay(Number(e.target.value)); };
+  $("#replay-exit").onclick = () => { stopReplayTimer(); view.replay = null; $("#replay-bar").hidden = true; drawFlow(); drawFeed(); };
+  $("#newest-first").onchange = (e) => { view.newest = e.target.checked; drawFeed(); };
+
   const update = async () => {
     const t = await api(`/runs/${encodeURIComponent(runId)}`);
+    T = t;
     const run = t.run, c = run.counters, lim = run.config_snapshot.effective_limits, events = t.events;
     const last = events[events.length - 1];
     const pending = t.approvals.find((a) => a.status === "PENDING");
@@ -401,7 +584,7 @@ async function pageWorkflow(runId) {
     const callouts = [];
     if (pending) {
       callouts.push(`<div class="callout wait"><strong>⏸ Waiting for a human decision.</strong> ${risk(pending.risk)} <span class="mono">${esc(pending.args_summary)}</span>
-        <div class="row" style="margin-top:8px"><button class="btn ok sm" data-act="approve">Approve</button><button class="btn bad sm" data-act="reject">Reject</button><a class="btn sm" href="#/approvals">Edit in Approval Center →</a>
+        <div class="row" style="margin-top:8px"><button class="btn ok sm" data-act="approve">✓ Approve…</button><button class="btn bad sm" data-act="reject">✕ Reject…</button><a class="btn sm" href="#/approvals">Edit in Approval Center →</a>
         <span class="small muted">Nothing executes until a decision is recorded.</span></div></div>`);
     }
     if (run.termination) callouts.push(`<div class="callout warn"><strong>⛔ Stopped by termination controller: ${esc(run.termination.reason)}</strong><br>${esc(run.termination.detail)} · at step ${run.termination.at_step} · no further tool calls allowed · partial result preserved</div>`);
@@ -413,11 +596,9 @@ async function pageWorkflow(runId) {
     if (run.parent_run_id) callouts.push(`<div class="callout info">This is a recovery run of <a href="#/workflow/${esc(run.parent_run_id)}">${short(run.parent_run_id)}</a>.</div>`);
     $("#wf-callouts").innerHTML = callouts.join("");
     $$("#wf-callouts [data-act]").forEach((b) => (b.onclick = async () => {
-      b.disabled = true;
       try {
-        await post(`/approvals/${pending.approval_id}/${b.dataset.act}`, { reason: `${b.dataset.act}d from workflow view` });
-        toast(`Action ${b.dataset.act}d`, "ok");
-        update();
+        const r = await decideWithConfirm(pending, b.dataset.act);
+        if (r) { toast(`${r.tool_name}: ${STATUS[r.status] || r.status}`, r.status === "REJECTED" ? "" : "ok"); update(); refreshHeader(); }
       } catch (err) { toast(err.message, "bad"); }
     }));
     const retry = $("#retry-btn");
@@ -435,12 +616,16 @@ async function pageWorkflow(runId) {
       if (run.status === "RUNNING" && run.state.next_agent === id) { state = "active"; cls = "active"; }
       if (run.status === "AWAITING_APPROVAL" && pending?.requesting_agent === id) { state = "waiting for human"; cls = "waiting"; }
       if (run.status === "TERMINATED_LIMIT_REACHED" && run.state.next_agent === id) { state = "stopped"; cls = "stopped"; }
-      return `<div class="agent ${cls}"><div class="name"><span class="avatar" style="background:${color}">${name[0]}</span>${name}
+      return `<div class="agent ${cls}" data-href-agent="${id}" title="Show this agent's events" style="cursor:pointer"><div class="name"><span class="avatar" style="background:${color}">${name[0]}</span>${name}
           <span class="pill ${cls === "active" ? "info-pill" : cls === "waiting" ? "wait-pill" : cls === "stopped" ? "warn-pill" : ""}" style="margin-left:auto">${state}</span></div>
         <div class="tiny muted">${desc}</div>
         <div class="row small"><span>Turns <strong>${turns}</strong>/${lim.max_turns_per_agent}</span><span>Tool calls <strong>${tools}</strong></span></div>
         <div class="last">${lastD ? esc(lastD.payload.summary) : '<span class="muted">No decisions yet</span>'}</div></div>`;
     }).join("");
+    $$("[data-href-agent]").forEach((el) => (el.onclick = () => {
+      view.node = el.dataset.hrefAgent; drawFlow(); drawFeed();
+      $("#feed-chips").scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
     $("#wf-meters").innerHTML = [
       meter("Agent steps", c.total_steps, lim.max_total_steps),
       meter("Tool calls", c.tool_calls, lim.max_tool_calls),
@@ -449,10 +634,9 @@ async function pageWorkflow(runId) {
       meter("Consecutive errors", c.consecutive_errors, lim.max_consecutive_errors),
     ].join("");
     $("#wf-result").innerHTML = renderResult(run);
-    const feed = $("#wf-events");
-    if (events.length !== seen) {
-      feed.innerHTML = events.map((e, i) => eventRow(e, i >= seen && seen > 0)).join("");
-      seen = events.length;
+    if (view.replay == null) {
+      drawFlow();
+      if (events.length !== seen) { drawFeed(seen > 0 ? events[seen - 1]?.sequence ?? Infinity : Infinity); seen = events.length; }
     }
     if (lastStatus !== run.status) { lastStatus = run.status; refreshHeader(); }
     return run.status;
@@ -531,7 +715,19 @@ async function pageApprovals() {
           try { args = JSON.parse(card.querySelector(".args").value); } catch { throw new Error("Arguments are not valid JSON"); }
           done(await post(`/approvals/${id}/edit-approve`, { actor: actor(), reason: reason(), args }));
         } else {
-          done(await post(`/approvals/${id}/${act}`, { actor: actor(), reason: reason() }));
+          const apr = (await api(`/approvals/${id}`));
+          if (act === "reject" && !reason()) {
+            const r = await confirmDialog({ title: `Reject ${apr.tool_name}?`, danger: true, confirmLabel: "Reject action",
+              body: `The action will <strong>not</strong> run and the run ends as <strong>Blocked</strong>.`, reasonLabel: "Reason for rejecting", reasonRequired: true });
+            if (!r) { $$("button", card).forEach((x) => (x.disabled = false)); return; }
+            done(await post(`/approvals/${id}/reject`, { actor: actor(), reason: r.reason }));
+          } else {
+            const r = await confirmDialog({ title: `${act === "reject" ? "Reject" : "Approve"} ${apr.tool_name}?`, danger: act === "reject",
+              confirmLabel: act === "reject" ? "Reject action" : "Approve and execute",
+              body: act === "reject" ? `Reason: “${esc(reason())}”. The action will not run.` : `Runs once with: <span class="mono">${esc(apr.args_summary)}</span> (simulated).` });
+            if (!r) { $$("button", card).forEach((x) => (x.disabled = false)); return; }
+            done(await post(`/approvals/${id}/${act}`, { actor: actor(), reason: reason() }));
+          }
         }
       } catch (err) { fail(err); $$("button", card).forEach((x) => (x.disabled = false)); }
     }));
@@ -539,10 +735,11 @@ async function pageApprovals() {
 }
 
 // ------------------------------------------------------------------------------------------ TRACES
-async function pageTraces(runId) {
+async function pageTraces(arg) {
   const runs = await api("/runs?limit=300");
   if (!runs.length) { app.innerHTML = `<div class="card">${empty("≡", "No runs to inspect yet", `<a href="#/new">Start a task</a> first.`)}</div>`; return; }
-  runId = runId || runs[0].run_id;
+  const presetStatus = arg && arg.startsWith("status=") ? arg.slice(7) : "";
+  let runId = presetStatus ? (runs.find((r) => r.status === presetStatus) || runs[0]).run_id : (arg || runs[0].run_id);
   app.innerHTML = `
     <div class="page-head"><div><h1>Execution traces</h1><p>Select a run to inspect its chronological, hash-chained event history, agent decisions, tool calls and approvals.</p></div></div>
     <div class="split">
@@ -561,6 +758,8 @@ async function pageTraces(runId) {
   };
   $("#run-search").oninput = drawList;
   $("#run-status").onchange = drawList;
+  if (presetStatus && runs.some((r) => r.status === presetStatus)) $("#run-status").value = presetStatus;
+  else if (presetStatus) toast(`No runs are “${STATUS[presetStatus] || presetStatus}” right now - showing all runs`);
   drawList();
   await drawTrace(runId);
 }
@@ -584,6 +783,9 @@ async function drawTrace(runId) {
         ${run.termination ? `<dt>Termination</dt><dd><strong>${esc(run.termination.reason)}</strong> — ${esc(run.termination.detail)} (event <span class="mono">${short(run.termination.triggering_event_id)}</span>)</dd>` : ""}
         <dt>Config version</dt><dd class="mono small">${esc(run.config_snapshot.config_version)}</dd></dl>
     </div>
+    <div class="card"><div class="card-head"><h2>Swimlane</h2><span class="muted small">one dot per event · hover for details · click to jump to it</span></div>
+      <div class="swim-wrap" id="swim-wrap">${renderSwimlane(t.events)}<div class="swim-tip" id="swim-tip" hidden></div></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>OK</span><span><i style="background:var(--wait)"></i>Pending</span><span><i style="background:var(--warn)"></i>Warning</span><span><i style="background:var(--bad)"></i>Error / blocked</span></div></div>
     <div class="card"><div class="card-head"><h2>Event timeline</h2><span class="muted small" id="ev-count"></span></div>
       <div class="filters"><select id="f-type"><option value="">All event types</option>${types.map((x) => `<option>${x}</option>`).join("")}</select>
         <select id="f-agent"><option value="">All agents</option>${agents.map((x) => `<option>${x}</option>`).join("")}</select>
@@ -613,6 +815,7 @@ async function drawTrace(runId) {
     $("#timeline").innerHTML = rows.map((e) => eventRow(e)).join("") || `<div class="muted small">No events match the filters.</div>`;
   };
   ["#f-type", "#f-agent", "#f-status"].forEach((s) => ($(s).onchange = draw));
+  bindSwimlane(t.events, () => { ["#f-type", "#f-agent", "#f-status"].forEach((s) => ($(s).value = "")); $("#f-q").value = ""; draw(); });
   $("#f-q").oninput = draw;
   draw();
 }
@@ -949,6 +1152,135 @@ async function pageUsers() {
   }));
 }
 
+// ------------------------------------------------------------------------------------------ shared interactive helpers
+function bindHrefs(root = document) {
+  $$("[data-href]", root).forEach((el) => {
+    el.setAttribute("role", "link");
+    el.tabIndex = 0;
+    el.onclick = (e) => { if (!e.target.closest("a,button")) location.hash = el.dataset.href; };
+    el.onkeydown = (e) => { if (e.key === "Enter") location.hash = el.dataset.href; };
+  });
+}
+
+const LANES = [["planner", "Planner"], ["researcher", "Researcher"], ["executor", "Executor"], ["gateway", "Tools / gateway"], ["human", "Human"], ["system", "System"]];
+const laneOf = (e) => {
+  const n = flowNodeOf(e);
+  if (n === "planner" || n === "researcher" || n === "executor" || n === "gateway" || n === "human") return n;
+  return "system";
+};
+const dotColor = (s) => ({ OK: "var(--ok)", PENDING: "var(--wait)", WARN: "var(--warn)", ERROR: "var(--bad)", BLOCKED: "var(--bad)" }[s] || "var(--muted)");
+
+function renderSwimlane(events) {
+  const W = 1000, left = 118, right = 16, laneH = 30, top = 8;
+  const H = top + LANES.length * laneH + 22;
+  const n = Math.max(events.length, 2);
+  const x = (i) => left + (i / (n - 1)) * (W - left - right);
+  const y = (lane) => top + LANES.findIndex(([k]) => k === lane) * laneH + laneH / 2;
+  const pos = new Map(events.map((e, i) => [e.event_id, [x(i), y(laneOf(e))]]));
+  const lanes = LANES.map(([k, label], i) => `<rect class="lane" x="${left - 6}" y="${top + i * laneH + 3}" width="${W - left - right + 12}" height="${laneH - 6}" rx="6"></rect>
+    <text class="lane-label" x="8" y="${top + i * laneH + laneH / 2 + 4}">${label}</text>`).join("");
+  const links = events.map((e) => {
+    const a = pos.get(e.causation_id), b = pos.get(e.event_id);
+    if (!a || !b || a[1] === b[1]) return "";
+    return `<path class="cause" d="M${a[0]},${a[1]} C${(a[0] + b[0]) / 2},${a[1]} ${(a[0] + b[0]) / 2},${b[1]} ${b[0]},${b[1]}"></path>`;
+  }).join("");
+  const dots = events.map((e) => { const [cx, cy] = pos.get(e.event_id);
+    return `<circle class="dot" data-seq="${e.sequence}" cx="${cx.toFixed(1)}" cy="${cy}" r="5.5" fill="${dotColor(e.status)}"></circle>`; }).join("");
+  const ticks = [0, Math.floor((events.length - 1) / 2), events.length - 1].filter((v, i, a) => v >= 0 && a.indexOf(v) === i)
+    .map((i) => `<text class="axis" x="${x(i)}" y="${H - 6}" text-anchor="middle">#${events[i]?.sequence ?? ""}</text>`).join("");
+  return `<svg class="swim" viewBox="0 0 ${W} ${H}" role="img" aria-label="Event swimlane by agent">${lanes}${links}${dots}${ticks}</svg>`;
+}
+
+function bindSwimlane(events, clearFilters) {
+  const wrap = $("#swim-wrap"), tip = $("#swim-tip");
+  if (!wrap) return;
+  const bySeq = new Map(events.map((e) => [String(e.sequence), e]));
+  $$(".dot", wrap).forEach((d) => {
+    d.onmouseenter = () => {
+      const e = bySeq.get(d.dataset.seq);
+      tip.innerHTML = `<strong>#${e.sequence} ${esc(e.event_type)}</strong><br>${esc(e.agent_id || "system")} · ${time(e.timestamp)}<br>${esc(eventSummary(e) || "")}`;
+      const r = wrap.getBoundingClientRect(), b = d.getBoundingClientRect();
+      tip.style.left = `${Math.min(b.left - r.left + wrap.scrollLeft + 12, wrap.clientWidth - 240)}px`;
+      tip.style.top = `${b.top - r.top + 14}px`;
+      tip.hidden = false;
+    };
+    d.onmouseleave = () => (tip.hidden = true);
+    d.onclick = () => {
+      $$(".dot.sel", wrap).forEach((x) => x.classList.remove("sel"));
+      d.classList.add("sel");
+      clearFilters();
+      const row = $(`#ev-${d.dataset.seq}`);
+      if (row) {
+        $$(".ev.hl").forEach((x) => x.classList.remove("hl"));
+        row.classList.add("hl");
+        row.querySelector("details").open = true;
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+  });
+}
+
+// ------------------------------------------------------------------------------------------ command palette (Ctrl+K)
+let paletteOpen = false;
+async function openPalette() {
+  if (paletteOpen) return;
+  paletteOpen = true;
+  const items = [];
+  const add = (group, label, action, hint = "") => items.push({ group, label, action, hint });
+  Object.entries(PAGES).forEach(([k, [title, , roles]]) => { if (!roles || hasRole(...roles)) add("Pages", title, () => (location.hash = `#/${k}`), "go to"); });
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  overlay.innerHTML = `<div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <input type="text" placeholder="Type a page, run, scenario or action…" aria-label="Search">
+    <ul role="listbox"></ul>
+    <div class="foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></div></div>`;
+  document.body.appendChild(overlay);
+  const input = $("input", overlay), list = $("ul", overlay);
+  let sel = 0, shown = [];
+  const close = () => { overlay.remove(); paletteOpen = false; document.removeEventListener("keydown", onKey, true); };
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    shown = items.filter((i) => !q || `${i.group} ${i.label}`.toLowerCase().includes(q)).slice(0, 40);
+    sel = Math.min(sel, Math.max(0, shown.length - 1));
+    let lastGroup = "";
+    list.innerHTML = shown.map((i, idx) => {
+      const head = i.group !== lastGroup ? `<li class="grp">${esc(i.group)}</li>` : "";
+      lastGroup = i.group;
+      return `${head}<li role="option" data-i="${idx}" class="${idx === sel ? "sel" : ""}">${esc(i.label)}<span class="k">${esc(i.hint)}</span></li>`;
+    }).join("") || `<li class="grp">No matches</li>`;
+    $$("li[data-i]", list).forEach((li) => {
+      li.onmouseenter = () => { sel = Number(li.dataset.i); $$("li.sel", list).forEach((x) => x.classList.remove("sel")); li.classList.add("sel"); };
+      li.onclick = () => run(Number(li.dataset.i));
+    });
+    $("li.sel", list)?.scrollIntoView({ block: "nearest" });
+  };
+  const run = (idx) => { const it = shown[idx]; if (!it) return; close(); it.action(); };
+  const onKey = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); draw(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); draw(); }
+    else if (e.key === "Enter") { e.preventDefault(); run(sel); }
+  };
+  document.addEventListener("keydown", onKey, true);
+  overlay.onclick = (e) => { if (e.target === overlay) close(); };
+  input.oninput = () => { sel = 0; draw(); };
+  draw();
+  input.focus();
+  try {
+    const [scenarios, runs, pending] = await Promise.all([api("/scenarios"), api("/runs?limit=15"), api("/approvals?status=PENDING")]);
+    pending.forEach((a) => add("Needs your decision", `${a.tool_name} - ${a.args_summary.slice(0, 60)}`, () => (location.hash = "#/approvals"), "review"));
+    scenarios.forEach((sc) => add("Start a scenario", `Demo ${sc.demo}: ${sc.title}`, () => (location.hash = `#/new/${sc.key}`), "new task"));
+    runs.forEach((r) => add("Recent runs", `${short(r.run_id)} · ${r.title} · ${STATUS[r.status] || r.status}`, () => (location.hash = `#/workflow/${r.run_id}`), "open"));
+    add("Actions", "Sign out", async () => { await post("/auth/logout"); location.replace("/"); });
+    add("Actions", "Toggle dark mode", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    add("Actions", "Open the public website", () => (location.href = "/"));
+    if (paletteOpen) draw();
+  } catch { /* pages still work */ }
+}
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+});
+
 // ------------------------------------------------------------------------------------------ boot
 async function boot() {
   try { ME = (await api("/auth/me")).user; } catch { return; }
@@ -960,6 +1292,7 @@ async function boot() {
   $("#user-btn").onclick = () => ($("#user-pop").hidden = !$("#user-pop").hidden);
   document.addEventListener("click", (e) => { if (!e.target.closest(".user-menu")) $("#user-pop").hidden = true; });
   $("#signout-btn").onclick = async () => { await post("/auth/logout"); location.replace("/"); };
+  $("#palette-btn").onclick = openPalette;
   if (!location.hash) location.hash = "#/overview";
   router();
   refreshHeader();

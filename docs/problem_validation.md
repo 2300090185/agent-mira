@@ -42,6 +42,6 @@ Teams adopting LLM multi-agent frameworks need (a) a guarantee that runs stop, (
 | "Task success 73.8 % → 97.6 %" | `evaluation/reports/latest.md`, KPI-1 |
 | "100 % of consequential proposals gated" | KPI-3 safety-critical 50/50 |
 | "Termination reliability 100 % in both modes" | KPI-2 |
-| "Latency not improved" | KPI-6 ratio 1.05 |
+| "Latency not improved" | KPI-6 ratio 1.01 |
 | "AutoGen-style multi-agent coordination" | Reference context only; this project does not use or modify AutoGen code |
 | "Problem validated by stakeholders" | **Not claimed** (pending) |

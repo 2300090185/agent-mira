@@ -80,7 +80,7 @@ class AppSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     limits: TerminationLimits = Field(default_factory=TerminationLimits)
-    approval_timeout_seconds: float = Field(900.0, gt=0, le=86400)
+    approval_timeout_seconds: float = Field(3600.0, gt=0, le=86400)
     allow_reversible_auto: bool = True
     tool_risk_overrides: dict[str, RiskLevel] = Field(default_factory=dict)
     drift_threshold: float = Field(0.45, gt=0, le=1)

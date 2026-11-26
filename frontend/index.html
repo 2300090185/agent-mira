@@ -6,8 +6,8 @@
   <title>AgentSentinel · Safe AI Agents</title>
   <meta name="description" content="AgentSentinel (AIML-66): run AI agent teams you can stop, supervise and audit. Talk to an expert about safe multi-agent automation.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 22l7-12 7 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=2.1">
-  <link rel="stylesheet" href="site.css?v=2.1">
+  <link rel="stylesheet" href="styles.css?v=2.3">
+  <link rel="stylesheet" href="site.css?v=2.3">
 </head>
 <body class="site" data-page="home">
   <header class="site-header">
@@ -40,23 +40,26 @@
         </div>
         <div class="proof"><span>Termination limits in code</span><span>Human approval gates</span><span>Hash-chained audit log</span></div>
       </div>
-      <div class="preview" aria-hidden="true">
-        <div class="preview-bar"><i></i><i></i><i></i><span>Agent workflow · run 4f2a91c0</span></div>
+      <div class="preview sim" id="sim">
+        <div class="preview-bar"><i></i><i></i><i></i><span>Try it · interactive preview</span></div>
+        <div class="sim-tabs" role="tablist" aria-label="Choose a scenario">
+          <button class="sim-tab active" role="tab" data-sc="normal">Research task</button>
+          <button class="sim-tab" role="tab" data-sc="approval">Publish (needs you)</button>
+          <button class="sim-tab" role="tab" data-sc="loop">Runaway loop</button>
+        </div>
         <div class="preview-body">
           <div class="pv-agents">
-            <div class="pv-agent"><b>Planner</b>done · 1 turn</div>
-            <div class="pv-agent"><b>Researcher</b>done · 3 tool calls</div>
-            <div class="pv-agent on"><b>Executor</b>waiting for human</div>
+            <div class="pv-agent" data-agent="planner"><b>Planner</b><span>idle</span></div>
+            <div class="pv-agent" data-agent="researcher"><b>Researcher</b><span>idle</span></div>
+            <div class="pv-agent" data-agent="executor"><b>Executor</b><span>idle</span></div>
           </div>
-          <div class="pv-approval">⏸ <b>Waiting for your approval</b><br><code>publish_announcement(channel=campus-news, …)</code> · CONSEQUENTIAL
-            <div class="row"><span class="pv-btn ok">✓ Approve</span><span class="pv-btn ed">✎ Edit</span><span class="pv-btn no">✕ Reject</span></div></div>
-          <div class="pv-events">
-            <div>#21 <span>TERMINATION_CHECK</span> pass · step 7/40</div>
-            <div>#23 <span>APPROVAL_REQUESTED</span> publish_announcement</div>
-            <div>#24 <span>RUN_PAUSED</span> nothing executes until a decision</div>
-          </div>
+          <div class="sim-meter"><span>Agent steps</span><div class="sim-bar"><span id="sim-bar"></span></div><span class="mono" id="sim-steps">0 / 8</span></div>
+          <div class="pv-approval" id="sim-approval" hidden>⏸ <b>Waiting for your decision</b><br><code id="sim-action">publish_announcement(channel=campus-news, …)</code> · CONSEQUENTIAL
+            <div class="row"><button class="pv-btn ok" data-decide="approve">✓ Approve</button><button class="pv-btn ed" data-decide="edit">✎ Edit channel</button><button class="pv-btn no" data-decide="reject">✕ Reject</button></div></div>
+          <div class="sim-result" id="sim-result" hidden></div>
+          <div class="pv-events" id="sim-log" aria-live="polite"><div class="sim-hint">Pick a scenario and press <b>Run</b>.</div></div>
         </div>
-        <div class="pv-caption">Product preview</div>
+        <div class="sim-foot"><button class="pv-btn run" id="sim-run">▶ Run</button><span class="pv-caption">Runs in your browser · nothing is executed or saved</span></div>
       </div>
     </div>
   </section>
@@ -176,6 +179,6 @@
     </div>
   </footer>
   <div class="toast-host" id="toasts" aria-live="polite"></div>
-  <script type="module" src="site.js?v=2.1"></script>
+  <script type="module" src="site.js?v=2.3"></script>
 </body>
 </html>

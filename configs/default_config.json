@@ -10,7 +10,7 @@
     "tool_timeout_seconds": 2.0,
     "max_estimated_tokens": 20000
   },
-  "approval_timeout_seconds": 900.0,
+  "approval_timeout_seconds": 3600.0,
   "allow_reversible_auto": true,
   "tool_risk_overrides": {},
   "drift_threshold": 0.45,

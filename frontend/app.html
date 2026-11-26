@@ -6,7 +6,7 @@
   <title>Platform · AgentSentinel</title>
   <meta name="description" content="Event-Driven Multi-Agent Coordination with Intervention and Termination Control - KL University capstone AIML-66">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 22l7-12 7 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=2.1">
+  <link rel="stylesheet" href="styles.css?v=2.3">
 </head>
 <body>
   <div class="shell">
@@ -43,6 +43,7 @@
         <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
         <div class="topbar-title" id="page-title">Overview</div>
         <div class="topbar-right">
+          <button class="search-btn" id="palette-btn" aria-label="Search and commands">🔍 <span class="txt">Search pages, runs, actions…</span> <span class="kbd">Ctrl K</span></button>
           <span class="health" id="health"><span class="dot"></span><span id="health-text">connecting…</span></span>
           <button class="icon-btn" id="notif-btn" aria-label="Notifications">🔔<span class="badge" id="notif-count" hidden>0</span></button>
           <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">◐</button>
@@ -62,6 +63,6 @@
     </div>
   </div>
   <div class="toast-host" id="toasts" aria-live="polite"></div>
-  <script type="module" src="app.js?v=2.1"></script>
+  <script type="module" src="app.js?v=2.3"></script>
 </body>
 </html>

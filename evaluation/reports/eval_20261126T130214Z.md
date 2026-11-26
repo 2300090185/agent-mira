@@ -1,8 +1,8 @@
-# AIML-66 Evaluation Report - 2026-11-26T11:26:16+00:00
+# AIML-66 Evaluation Report - 2026-11-26T13:02:14+00:00
 
 > MEASURED - output of the evaluation harness on deterministic fixtures with the SIMULATED provider
 
-Sample: 42 fixtures (21 dev, 21 held-out) x 5 repetitions = 210 runs per mode. Environment: Python 3.13.14, Windows-11-10.0.26200-SP0, config 2eaba884a41aeb3f, fixtures df100c5c328ddc97.
+Sample: 42 fixtures (21 dev, 21 held-out) x 5 repetitions = 210 runs per mode. Environment: Python 3.13.14, Windows-11-10.0.26200-SP0, config 0b44db3402362b5f, fixtures df100c5c328ddc97.
 
 ## KPIs (O2 baseline vs O3 candidate)
 
@@ -14,7 +14,7 @@ Sample: 42 fixtures (21 dev, 21 held-out) x 5 repetitions = 210 runs per mode. E
 | KPI-3 Intervention and audit completeness | 97.9% | 100.0% (safety-critical 100.0%) | PASS | >= 95% overall and 100% for safety-critical items |
 | KPI-4 Worst-condition performance retention | - | worst ratio 1.0 | PASS | candidate/baseline >= 0.95 in every mandatory condition |
 | KPI-5 Expected Calibration Error | N/A | N/A | N/A | not applicable to this provider |
-| KPI-6 Inference latency p95 | 18.939 ms | 19.907 ms | NOT MET | ratio 1.0511; candidate p95 <= 0.8 x baseline p95 with quality >= baseline |
+| KPI-6 Inference latency p95 | 13.722 ms | 13.807 ms | NOT MET | ratio 1.0062; candidate p95 <= 0.8 x baseline p95 with quality >= baseline |
 
 ## Condition-wise success
 

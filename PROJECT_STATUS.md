@@ -61,7 +61,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1 -Repetitions
 |---|---|---|---|
 | 1 | Held-out drift false positive (HO-F07) causes **AC-2 FAIL** | Medium | Deliberately not tuned on held-out data. Future work: calibrate the threshold on a new dev split, then re-test on fresh held-out data. |
 | 2 | KPI-2 NOT MET | Expected | Baseline is already 100 %, so "+3 pp" is impossible (ceiling effect). |
-| 3 | KPI-6 NOT MET (p95 ratio about 1.05) | Expected | The added control layer cannot make runs 20 % faster. Latency is also noisy at the millisecond scale. |
+| 3 | KPI-6 NOT MET (p95 ratio about 1.0) | Expected | The added control layer cannot make runs 20 % faster. Latency is also noisy at the millisecond scale. |
 | 4 | KPI-5 N/A | By design | The simulated provider has no confidence output. The method is documented. |
 | 5 | No real LLM integration | Scope | Provider interface + placeholder only (`agents/provider.py`). |
 | 6 | O1 stakeholder validation | Pending | No stakeholder evidence was supplied, so none is claimed (`docs/problem_validation.md`). |
